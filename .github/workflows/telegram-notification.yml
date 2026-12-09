@@ -28,6 +28,8 @@ jobs:
           esac
           version=$(curl -fsS --max-time 15 "https://raw.githubusercontent.com/sabdes-services/Clear-planner-interface/$SHA/index.html" | sed -n 's/.*id="calendar-loading-version">\([^<]*\)<.*/\1/p' | head -n 1) || version=""
           message=$(printf 'Clear Planner\n%s\n%s\n%s\n%s' "$status" "$version" "$RUN_URL" "https://sabdes-services.github.io/Clear-planner-interface/launch.html")
+          bot=$(curl --silent --fail --max-time 15 "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getMe" | jq -r '.result.username // empty')
+          echo "Bot Telegram utilisé : @$bot"
           response=$(mktemp)
           trap 'rm -f "$response"' EXIT
           if ! http=$(curl --silent --max-time 20 --output "$response" --write-out '%{http_code}' --request POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" --data-urlencode "chat_id=$TELEGRAM_CHAT_ID" --data-urlencode "text=$message"); then
