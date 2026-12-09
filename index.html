@@ -2488,7 +2488,7 @@ body.hour-line-hidden .current-time-gutter-dot { display:none !important; }
                 <strong>Chargement de votre planning</strong>
             </div>
         </div>
-        <div id="calendar-loading-version">V82 - 09/12/2026 à 22:00:37</div>
+        <div id="calendar-loading-version">V83 - 10/12/2026 à 00:34:48</div>
         </div>
     </div>
 </div>
@@ -2776,8 +2776,8 @@ body.hour-line-hidden .current-time-gutter-dot { display:none !important; }
 <header class="cp-rdv-head"><h2 id="cp-rdv-title" class="cp-rdv-sr">Nouvel événement</h2><div class="cp-rdv-segments" role="group" aria-label="Type d'événement"><label><input type="radio" name="typeEvenement" value="rendezvous" checked><span>Rendez-vous</span></label><label><input type="radio" name="typeEvenement" value="ponctuelle"><span>Ponctuelle</span></label><label><input type="radio" name="typeEvenement" value="recurrente"><span>Récurrente</span></label></div><button type="button" class="cp-rdv-close" aria-label="Fermer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m7 7 10 10M17 7 7 17"/></svg></button></header>
 <div class="cp-rdv-body">
 <div class="cp-rdv-segments cp-destination-segments" role="group" aria-label="Destination du rendez-vous"><label><input type="radio" name="destination" value="client" checked><span>Client</span></label><label><input type="radio" name="destination" value="autre"><span>Autre</span></label></div>
-<section class="cp-rdv-section"><label class="cp-rdv-motif"><input aria-label="Motif" name="motif" required placeholder="Motif du rendez-vous"></label><label><svg class="cp-rdv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2"/></svg><input aria-label="Adresse" name="adresse" autocomplete="street-address" placeholder="Ajouter une adresse"></label></section>
-<section class="cp-rdv-section cp-rdv-aligned"><label><span>Statut :</span><select name="statut"><option value="pris">Rendez-vous pris</option><option value="effectue">Rendez-vous effectué</option></select></label></section><h3 class="cp-rdv-caption"><svg class="cp-rdv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>Date et heure</h3><section class="cp-rdv-section cp-rdv-aligned"><label><span>Date :</span><input type="date" name="date" required></label><label><span>Début :</span><input type="time" name="debut" required></label><label><span>Fin :</span><input type="time" name="fin" required></label></section><h3 class="cp-rdv-caption"><svg class="cp-rdv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>Client</h3><section id="cp-client-fields" class="cp-rdv-section cp-rdv-aligned">
+<section id="cp-ponctuelle-devis" class="cp-rdv-section" hidden><label><input name="referenceDevis" aria-label="Référence du devis" placeholder="Référence du devis"></label></section><section class="cp-rdv-section"><label class="cp-rdv-motif"><input aria-label="Motif" name="motif" required placeholder="Motif du rendez-vous"></label><label class="cp-ponctuelle-extra" hidden><input name="typePrestation" aria-label="Type de prestation" placeholder="Type de prestation"></label><label class="cp-ponctuelle-extra" hidden><textarea name="detailsPrestation" aria-label="Prestations détaillées" rows="3" placeholder="Prestations détaillées"></textarea></label><label class="cp-ponctuelle-extra" hidden><input name="montantHT" inputmode="decimal" aria-label="Montant HT" placeholder="Montant HT (€)"></label><label class="cp-ponctuelle-extra" hidden><input name="dureePrestation" inputmode="numeric" aria-label="Durée en minutes" placeholder="Durée (minutes)"></label><label><svg class="cp-rdv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2"/></svg><input aria-label="Adresse" name="adresse" autocomplete="street-address" placeholder="Ajouter une adresse"></label></section>
+<section class="cp-rdv-section cp-rdv-aligned"><label><span>Statut :</span><select name="statut"><option value="pris">Rendez-vous pris</option><option value="effectue">Rendez-vous effectué</option></select></label><label id="cp-ponctuelle-statut" hidden><span>Statut :</span><select name="statutPrestation"><option>Programmée</option><option>À programmer</option><option>À confirmer</option><option>Passage libre</option><option>Sous-traitée</option><option>Rendez-vous</option><option>Terminée</option><option>Facturée</option><option>Annulée</option></select></label></section><h3 class="cp-rdv-caption"><svg class="cp-rdv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>Date et heure</h3><section class="cp-rdv-section cp-rdv-aligned"><label><span>Date :</span><input type="date" name="date" required></label><label><span>Début :</span><input type="time" name="debut" required></label><label><span>Fin :</span><input type="time" name="fin" required></label></section><h3 class="cp-rdv-caption"><svg class="cp-rdv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>Client</h3><section id="cp-client-fields" class="cp-rdv-section cp-rdv-aligned">
 <label><span>Type de client :</span><select name="typeClient"><option value="">Sélectionner</option><option value="particulier">Particulier</option><option value="professionnel">Professionnel</option></select></label>
 <label><span>Civilité :</span><select name="civilite"><option value="">Sélectionner</option><option>Madame</option><option>Monsieur</option></select></label>
 <label id="cp-rdv-societe" hidden><span>Société :</span><input name="societe" autocomplete="organization" placeholder="Nom de la société du client"></label>
@@ -5027,8 +5027,24 @@ function cpOuvrirRendezVous(type = "rendezvous") {
 function cpAfficherTypeEvenement() {
     const form = document.getElementById("cp-rdv-form");
     const rdv = form.elements.typeEvenement.value === "rendezvous";
-    form.querySelector(".cp-rdv-body").hidden = !rdv;
-    document.getElementById("cp-rdv-pending").hidden = rdv;
+    const ponctuelle = form.elements.typeEvenement.value === "ponctuelle";
+    form.querySelector(".cp-rdv-body").hidden = !rdv && !ponctuelle;
+    document.getElementById("cp-rdv-pending").hidden = rdv || ponctuelle;
+    document.getElementById("cp-ponctuelle-devis").hidden = !ponctuelle;
+    form.querySelectorAll(".cp-ponctuelle-extra").forEach(el=>el.hidden=!ponctuelle);
+    form.elements.statut.closest("label").hidden=ponctuelle;
+    document.getElementById("cp-ponctuelle-statut").hidden=!ponctuelle;
+    form.querySelector(".cp-destination-segments").hidden=ponctuelle;
+    if(ponctuelle)form.elements.destination.value="client";
+    form.elements.motif.placeholder=ponctuelle?"Nom de la prestation":"Motif du rendez-vous";
+    form.elements.motif.setAttribute("aria-label",ponctuelle?"Nom de la prestation":"Motif");
+    const rows=form.querySelectorAll(".cp-notif-row");
+    rows[1].firstElementChild.textContent=ponctuelle?"Confirmation de la prestation":"Confirmation du rendez-vous";
+    rows[2].firstElementChild.textContent=ponctuelle?"Rappel de la prestation":"Rappel du rendez-vous";
+    form.querySelector(".cp-visible-client span").textContent=ponctuelle?"Afficher la prestation dans l’espace client":"Afficher le rendez-vous dans l’espace client";
+    form.querySelector(".cp-rdv-hint:not([role])").textContent=ponctuelle?"Aperçu du formulaire : aucune donnée ne sera enregistrée.":"Les préférences seront enregistrées. Aucun message ne sera envoyé et aucun rendez-vous ne sera publié pour le moment.";
+    if(ponctuelle)document.getElementById("cp-rdv-status").textContent="Aperçu du formulaire — enregistrement indisponible.";
+    else if(document.getElementById("cp-rdv-status").textContent.startsWith("Aperçu du formulaire"))document.getElementById("cp-rdv-status").textContent="";
     const submit = form.querySelector("button[type=submit]");
     submit.disabled = !rdv || cpSaving;
     submit.innerHTML = cpSaving ? '<span class="cp-spin"></span> Enregistrement…' : 'Enregistrer';
@@ -5056,6 +5072,7 @@ function cpAfficherTypeEvenement() {
     form.elements.fin.addEventListener("input", verifierHeures);
     form.addEventListener("submit", async event => {
         event.preventDefault();
+        if(form.elements.typeEvenement.value !== "rendezvous") return;
         verifierHeures();
         if (!cpValidate(true)) return;
         if (cpSaving || form.elements.typeEvenement.value !== "rendezvous") return;
@@ -5146,6 +5163,7 @@ function cpClearErrors(){cpHideErrorTip();document.getElementById("cp-error-coun
 function cpAutre(){return document.getElementById("cp-rdv-form").elements.destination.value==="autre";}
 function cpDestination(){cpGlassForm();const autre=cpAutre(),f=document.getElementById("cp-rdv-form").elements;for(const id of ["cp-client-fields","cp-client-notifications","cp-client-space"]){const section=document.getElementById(id);section.hidden=autre;section.previousElementSibling.hidden=autre;}document.getElementById("cp-client-note").hidden=autre;f.nom.required=!autre;f.telephone.required=!autre&&(f.confirmationSms.checked||f.rappelSms.checked);f.email.required=!autre&&(f.confirmationEmail.checked||f.rappelEmail.checked);cpValidate(false);}
 function cpValidate(force){
+ if(document.getElementById("cp-rdv-form").elements.typeEvenement.value!=="rendezvous")return true;
  if(force)cpAttempted=true;
  const f=document.getElementById('cp-rdv-form'), e=f.elements, errors={};
  for(const k of (cpAutre()?['motif']:['motif','nom']))if(!e[k].value.trim())errors[k]='Ce champ est obligatoire.';
