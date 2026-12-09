@@ -37,7 +37,17 @@ jobs:
           echo "Telegram HTTP: $http"
           case "$http" in
             200) jq -e '.ok == true' "$response" >/dev/null ;;
-            400) echo "Requête invalide ou conversation introuvable."; exit 1 ;;
+            400)
+              reason=$(jq -r '.description // ""' "$response")
+              case "$reason" in
+                *"chat not found"*) echo "Telegram: chat not found" ;;
+                *"chat_id is empty"*) echo "Telegram: chat_id is empty" ;;
+                *"message is too long"*) echo "Telegram: message is too long" ;;
+                *"can't parse"*) echo "Telegram: message parsing error" ;;
+                *) echo "Telegram: autre erreur 400" ;;
+              esac
+              exit 1 ;;
+
             401|404) echo "Jeton bot invalide ou endpoint introuvable."; exit 1 ;;
             403) echo "Bot bloqué ou accès à la conversation interdit."; exit 1 ;;
             *) echo "Erreur Telegram."; exit 1 ;;
