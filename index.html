@@ -2488,7 +2488,7 @@ body.hour-line-hidden .current-time-gutter-dot { display:none !important; }
                 <strong>Chargement de votre planning</strong>
             </div>
         </div>
-        <div id="calendar-loading-version">V79 - 09/12/2026 à 14:57:44</div>
+        <div id="calendar-loading-version">V80 - 09/12/2026 à 15:01:45</div>
         </div>
     </div>
 </div>
@@ -5251,9 +5251,16 @@ sendToWix({
  let timer,controller,serial=0,active=-1;
  let position=null,locationRequested=false;
  field.addEventListener('focus',()=>{
- if(locationRequested||!navigator.geolocation)return;
+ if(locationRequested)return;
  locationRequested=true;
- navigator.geolocation.getCurrentPosition(p=>{position={lat:p.coords.latitude,lon:p.coords.longitude};},()=>{}, {enableHighAccuracy:false,timeout:8000,maximumAge:300000});
+ sendToWix({type:'clearPlanner:requestLocation'});
+ });
+ window.addEventListener('message',event=>{
+ if(!cpIsWixMessage(event)||event.data?.type!=='clearPlanner:locationResult')return;
+ const {lat,lon}=event.data;
+ if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)return;
+ position={lat,lon};
+ if(dialog.open&&document.activeElement===field&&field.value.trim().length>=3)field.dispatchEvent(new Event('input',{bubbles:true}));
  });
  function hide(){clearTimeout(timer);controller?.abort();serial++;panel.hidden=true;panel.replaceChildren();active=-1;field.setAttribute('aria-expanded','false');field.removeAttribute('aria-activedescendant');}
  function place(){const b=field.getBoundingClientRect(),d=dialog.getBoundingClientRect();panel.style.left=b.left+'px';panel.style.width=b.width+'px';const below=Math.min(innerHeight,d.bottom)-b.bottom-8,above=b.top-Math.max(0,d.top)-8;const up=below<120&&above>below;panel.style.maxHeight=Math.max(50,Math.min(220,up?above:below))+'px';panel.style.top=(up?b.top-panel.offsetHeight-4:b.bottom+4)+'px';}
