@@ -2488,7 +2488,7 @@ body.hour-line-hidden .current-time-gutter-dot { display:none !important; }
                 <strong>Chargement de votre planning</strong>
             </div>
         </div>
-        <div id="calendar-loading-version">V77 - 09/12/2026 à 14:53:05</div>
+        <div id="calendar-loading-version">V78 - 09/12/2026 à 14:56:58</div>
         </div>
     </div>
 </div>
@@ -5254,6 +5254,8 @@ sendToWix({
  function choose(value){field.value=value;hide();field.dispatchEvent(new Event('change',{bubbles:true}));field.focus();}
  field.addEventListener('input',()=>{hide();const q=field.value.trim();if(q.length<3)return;const token=serial;timer=setTimeout(async()=>{controller=new AbortController();try{
  const url=new URL('https://data.geopf.fr/geocodage/search');url.searchParams.set('q',q);url.searchParams.set('limit','6');url.searchParams.set('index','address');
+ // Priorité géographique fixe : centre de La Fare-les-Oliviers.
+ url.searchParams.set('lat','43.551');url.searchParams.set('lon','5.194');
  const response=await fetch(url,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'});if(!response.ok)throw Error('Adresse indisponible');const data=await response.json();if(token!==serial||!dialog.open||document.activeElement!==field)return;
  const labels=[...new Set((data.features||[]).map(f=>f.properties?.label).filter(v=>typeof v==='string'&&v.length>0))];
  if(!labels.length)return;labels.forEach((value,i)=>{const b=document.createElement('button');b.type='button';b.id='cp-address-option-'+i;b.setAttribute('role','option');b.setAttribute('aria-selected','false');b.textContent=value;b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('click',()=>choose(value));panel.append(b);});panel.hidden=false;field.setAttribute('aria-expanded','true');place();
