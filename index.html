@@ -2488,7 +2488,7 @@ body.hour-line-hidden .current-time-gutter-dot { display:none !important; }
                 <strong>Chargement de votre planning</strong>
             </div>
         </div>
-        <div id="calendar-loading-version">V80 - 09/12/2026 à 15:01:45</div>
+        <div id="calendar-loading-version">V81 - 09/12/2026 à 15:04:57</div>
         </div>
     </div>
 </div>
@@ -5266,10 +5266,16 @@ sendToWix({
  function place(){const b=field.getBoundingClientRect(),d=dialog.getBoundingClientRect();panel.style.left=b.left+'px';panel.style.width=b.width+'px';const below=Math.min(innerHeight,d.bottom)-b.bottom-8,above=b.top-Math.max(0,d.top)-8;const up=below<120&&above>below;panel.style.maxHeight=Math.max(50,Math.min(220,up?above:below))+'px';panel.style.top=(up?b.top-panel.offsetHeight-4:b.bottom+4)+'px';}
  function choose(value){field.value=value;hide();field.dispatchEvent(new Event('change',{bubbles:true}));field.focus();}
  field.addEventListener('input',()=>{hide();const q=field.value.trim();if(q.length<3)return;const token=serial;timer=setTimeout(async()=>{controller=new AbortController();try{
- const url=new URL('https://data.geopf.fr/geocodage/search');url.searchParams.set('q',q);url.searchParams.set('limit','6');url.searchParams.set('index','address');
+ const url=new URL('https://data.geopf.fr/geocodage/search');url.searchParams.set('q',q);url.searchParams.set('limit',position?'50':'6');url.searchParams.set('index','address');
  if(position){url.searchParams.set('lat',String(position.lat));url.searchParams.set('lon',String(position.lon));}
  const response=await fetch(url,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'});if(!response.ok)throw Error('Adresse indisponible');const data=await response.json();if(token!==serial||!dialog.open||document.activeElement!==field)return;
- const labels=[...new Set((data.features||[]).map(f=>f.properties?.label).filter(v=>typeof v==='string'&&v.length>0))];
+ const features=Array.isArray(data.features)?data.features.slice():[];
+ if(position){
+ const rad=Math.PI/180;
+ const distance=f=>{const c=f.geometry?.coordinates;if(!Array.isArray(c)||!Number.isFinite(c[0])||!Number.isFinite(c[1]))return Infinity;const a=Math.sin((c[1]-position.lat)*rad/2)**2+Math.cos(position.lat*rad)*Math.cos(c[1]*rad)*Math.sin((c[0]-position.lon)*rad/2)**2;return 6371*2*Math.asin(Math.sqrt(Math.min(1,Math.max(0,a))));};
+ features.sort((a,b)=>distance(a)-distance(b));
+ }
+ const labels=[...new Set(features.map(f=>f.properties?.label).filter(v=>typeof v==='string'&&v.length>0))].slice(0,6);
  if(!labels.length)return;labels.forEach((value,i)=>{const b=document.createElement('button');b.type='button';b.id='cp-address-option-'+i;b.setAttribute('role','option');b.setAttribute('aria-selected','false');b.textContent=value;b.addEventListener('pointerdown',e=>e.preventDefault());b.addEventListener('click',()=>choose(value));panel.append(b);});panel.hidden=false;field.setAttribute('aria-expanded','true');place();
  }catch(e){if(token===serial)hide();}},350);});
  field.addEventListener('keydown',e=>{if(panel.hidden)return;const items=[...panel.children];if(e.key==='Escape'){e.preventDefault();e.stopPropagation();hide();return;}if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();active=active<0?(e.key==='ArrowDown'?0:items.length-1):(active+(e.key==='ArrowDown'?1:-1)+items.length)%items.length;items.forEach((b,i)=>b.setAttribute('aria-selected',String(i===active)));field.setAttribute('aria-activedescendant',items[active].id);items[active].scrollIntoView({block:'nearest'});}else if(e.key==='Enter'&&active>=0){e.preventDefault();choose(items[active].textContent);}});
