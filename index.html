@@ -2452,27 +2452,7 @@ body.hour-line-hidden .current-time-gutter-dot { display:none !important; }
   .year-month-title { margin-left: max(0px, calc((100cqw - 6px) / 14 - 4px)); }
 }
 </style>
-<style id="cp-v68">
-/* Pas de contour gris au focus dans le formulaire ; repère clavier discret. */
-#cp-rdv input:not([type=checkbox]):focus,
-#cp-rdv select:focus,
-#cp-rdv textarea:focus,
-#cp-rdv .cp-rdv-segments input:focus+span {
-    outline:none!important;
-    box-shadow:none!important;
-}
-#cp-rdv input:not([type=checkbox]):focus-visible,
-#cp-rdv select:focus-visible,
-#cp-rdv textarea:focus-visible {
-    border-color:transparent!important;
-    background:#fff!important;
-}
-#cp-rdv .cp-rdv-segments input:focus-visible+span {
-    text-decoration:underline;
-    text-decoration-color:#ff3b30;
-    text-underline-offset:3px;
-}
-</style>
+
 </head>
 <body>
 
@@ -2772,7 +2752,7 @@ body.hour-line-hidden .current-time-gutter-dot { display:none !important; }
 #cp-rdv .cp-picker-panel{box-shadow:none;border-radius:var(--cp-ui-group);background:#fafafa;}
 #cp-photos #cp-photo-empty-add{background:var(--cp-ui-control);color:var(--cp-ui-text);}
 #cp-photo-grid article .cp-photo-trash{border-radius:8px;}
-.calendar-nav button:focus-visible,.cp-create-toggle:focus-visible,.calendar-settings-panel button:focus-visible,.calendar-settings-panel input:focus-visible,#cp-rdv button:focus-visible,#cp-rdv input:focus-visible,#cp-rdv textarea:focus-visible,#cp-rdv select:focus-visible,.calendar-view-switch button:focus-visible,#cp-rdv .cp-rdv-segments input:focus-visible+span,.cp-photo-select select:focus-visible{outline:2px solid #8e8e93!important;outline-offset:2px;}
+.calendar-nav button:focus-visible,.cp-create-toggle:focus-visible,.calendar-settings-panel button:focus-visible,.calendar-settings-panel input:focus-visible,#cp-rdv button:focus-visible,#cp-rdv input:focus-visible,#cp-rdv textarea:focus-visible,#cp-rdv select:focus-visible,.calendar-view-switch button:focus-visible,#cp-rdv .cp-rdv-segments input:focus-visible+span,.cp-photo-select select:focus-visible{outline:2px solid #ff3b30!important;outline-offset:2px;}
 .calendar-view-switch button:focus-visible,#cp-rdv .cp-rdv-segments input:focus-visible+span{outline-offset:-3px;}
 </style>
 <style id="cp-context-menu-v57">
@@ -4800,7 +4780,7 @@ function renderCalendar() {
 
     const versionFooter = document.createElement("div");
     versionFooter.className = "clear-planner-version-footer";
-    versionFooter.textContent = "V68 - 09/12/2026 à 14:10:50";
+    versionFooter.textContent = "V69 - 09/12/2026 à 14:19:37";
     calendar.appendChild(versionFooter);
 }
 
@@ -5202,5 +5182,14 @@ sendToWix({
 });
 
 </script>
+<style id="cp-v69">
+.cp-create-toggle:focus, #cp-rdv .cp-rdv-segments input:focus+span,
+#cp-rdv input:not([type=checkbox]):focus, #cp-rdv select:focus, #cp-rdv textarea:focus {
+ outline:none!important; box-shadow:none!important;
+}
+.cp-create-toggle:focus-visible { color:#ff3b30; background:#ffe5e3; }
+#cp-rdv .cp-rdv-segments input:focus-visible+span { text-decoration:underline; text-decoration-color:#ff3b30; text-underline-offset:3px; }
+#cp-rdv input:not([type=checkbox]):focus-visible, #cp-rdv select:focus-visible, #cp-rdv textarea:focus-visible { outline:1px solid #ff3b30!important; outline-offset:0; }
+</style>
 </body>
 </html>
