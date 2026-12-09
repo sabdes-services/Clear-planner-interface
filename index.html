@@ -2481,11 +2481,14 @@ body.hour-line-hidden .current-time-gutter-dot { display:none !important; }
     </aside>
     <main id="calendar"></main>
     <div id="calendar-loading-overlay" role="status" aria-live="polite" aria-label="Chargement du calendrier">
+        <div class="calendar-loading-stack">
         <div class="calendar-loading-card">
             <span class="calendar-loading-spinner" aria-hidden="true"></span>
             <div class="calendar-loading-copy">
                 <strong>Chargement de votre planning</strong>
             </div>
+        </div>
+        <div id="calendar-loading-version">V71 - 09/12/2026 à 14:26:04</div>
         </div>
     </div>
 </div>
@@ -4780,7 +4783,7 @@ function renderCalendar() {
 
     const versionFooter = document.createElement("div");
     versionFooter.className = "clear-planner-version-footer";
-    versionFooter.textContent = "V70 - 09/12/2026 à 14:24:26";
+    versionFooter.textContent = document.getElementById("calendar-loading-version").textContent;
     calendar.appendChild(versionFooter);
 }
 
@@ -5191,6 +5194,10 @@ sendToWix({
 #cp-rdv .cp-rdv-segments input:focus-visible+span { text-decoration:none!important; }
 #cp-rdv .cp-rdv-segments input:focus-visible:not(:checked)+span { background:#ffe5e3; }
 #cp-rdv input:not([type=checkbox]):focus-visible, #cp-rdv select:focus-visible, #cp-rdv textarea:focus-visible { outline:1px solid #ff3b30!important; outline-offset:0; }
+</style>
+<style id="cp-v71">
+.calendar-loading-stack { display:grid; justify-items:center; gap:9px; }
+#calendar-loading-version { font-size:11px; font-weight:400; color:#636366; text-align:center; font-variant-numeric:tabular-nums; }
 </style>
 </body>
 </html>
