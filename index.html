@@ -2488,7 +2488,7 @@ body.hour-line-hidden .current-time-gutter-dot { display:none !important; }
                 <strong>Chargement de votre planning</strong>
             </div>
         </div>
-        <div id="calendar-loading-version">V83 - 10/12/2026 à 00:34:48</div>
+        <div id="calendar-loading-version">V84 - 10/12/2026 à 00:47:23</div>
         </div>
     </div>
 </div>
@@ -2776,7 +2776,7 @@ body.hour-line-hidden .current-time-gutter-dot { display:none !important; }
 <header class="cp-rdv-head"><h2 id="cp-rdv-title" class="cp-rdv-sr">Nouvel événement</h2><div class="cp-rdv-segments" role="group" aria-label="Type d'événement"><label><input type="radio" name="typeEvenement" value="rendezvous" checked><span>Rendez-vous</span></label><label><input type="radio" name="typeEvenement" value="ponctuelle"><span>Ponctuelle</span></label><label><input type="radio" name="typeEvenement" value="recurrente"><span>Récurrente</span></label></div><button type="button" class="cp-rdv-close" aria-label="Fermer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m7 7 10 10M17 7 7 17"/></svg></button></header>
 <div class="cp-rdv-body">
 <div class="cp-rdv-segments cp-destination-segments" role="group" aria-label="Destination du rendez-vous"><label><input type="radio" name="destination" value="client" checked><span>Client</span></label><label><input type="radio" name="destination" value="autre"><span>Autre</span></label></div>
-<section id="cp-ponctuelle-devis" class="cp-rdv-section" hidden><label><input name="referenceDevis" aria-label="Référence du devis" placeholder="Référence du devis"></label></section><section class="cp-rdv-section"><label class="cp-rdv-motif"><input aria-label="Motif" name="motif" required placeholder="Motif du rendez-vous"></label><label class="cp-ponctuelle-extra" hidden><input name="typePrestation" aria-label="Type de prestation" placeholder="Type de prestation"></label><label class="cp-ponctuelle-extra" hidden><textarea name="detailsPrestation" aria-label="Prestations détaillées" rows="3" placeholder="Prestations détaillées"></textarea></label><label class="cp-ponctuelle-extra" hidden><input name="montantHT" inputmode="decimal" aria-label="Montant HT" placeholder="Montant HT (€)"></label><label class="cp-ponctuelle-extra" hidden><input name="dureePrestation" inputmode="numeric" aria-label="Durée en minutes" placeholder="Durée (minutes)"></label><label><svg class="cp-rdv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2"/></svg><input aria-label="Adresse" name="adresse" autocomplete="street-address" placeholder="Ajouter une adresse"></label></section>
+<section id="cp-ponctuelle-devis" class="cp-rdv-section" hidden><label><input name="referenceDevis" aria-label="Référence du devis" placeholder="Référence du devis"></label></section><section class="cp-rdv-section"><label class="cp-rdv-motif"><input aria-label="Motif" name="motif" required placeholder="Motif du rendez-vous"></label><label class="cp-ponctuelle-extra" hidden><input name="clientPonctuel" aria-label="Client" placeholder="Client"></label><div class="cp-ponctuelle-extra" hidden><details id="cp-types"><summary>Type de prestation</summary><div id="cp-types-options"><label><input type="checkbox" value="Nettoyage"> Nettoyage</label><label><input type="checkbox" value="Vitres"> Vitres</label><label><input type="checkbox" value="Espaces verts"> Espaces verts</label></div></details><label><input name="typePrestation" readonly aria-label="Types sélectionnés" placeholder="Sélectionner les prestations"></label></div><label class="cp-ponctuelle-extra" hidden><input name="montantHT" inputmode="decimal" aria-label="Montant HT" placeholder="Montant HT (€)"></label><label class="cp-ponctuelle-extra" hidden><input name="dureePrestation" inputmode="numeric" aria-label="Durée HH:MM" placeholder="Durée (HH:MM)" maxlength="5"></label><label><svg class="cp-rdv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2"/></svg><input aria-label="Adresse" name="adresse" autocomplete="street-address" placeholder="Ajouter une adresse"></label><label class="cp-ponctuelle-extra" hidden><textarea name="detailsPrestation" aria-label="Prestations détaillées" rows="3" placeholder="Prestations détaillées"></textarea></label></section>
 <section class="cp-rdv-section cp-rdv-aligned"><label><span>Statut :</span><select name="statut"><option value="pris">Rendez-vous pris</option><option value="effectue">Rendez-vous effectué</option></select></label><label id="cp-ponctuelle-statut" hidden><span>Statut :</span><select name="statutPrestation"><option>Programmée</option><option>À programmer</option><option>À confirmer</option><option>Passage libre</option><option>Sous-traitée</option><option>Rendez-vous</option><option>Terminée</option><option>Facturée</option><option>Annulée</option></select></label></section><h3 class="cp-rdv-caption"><svg class="cp-rdv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg>Date et heure</h3><section class="cp-rdv-section cp-rdv-aligned"><label><span>Date :</span><input type="date" name="date" required></label><label><span>Début :</span><input type="time" name="debut" required></label><label><span>Fin :</span><input type="time" name="fin" required></label></section><h3 class="cp-rdv-caption"><svg class="cp-rdv-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>Client</h3><section id="cp-client-fields" class="cp-rdv-section cp-rdv-aligned">
 <label><span>Type de client :</span><select name="typeClient"><option value="">Sélectionner</option><option value="particulier">Particulier</option><option value="professionnel">Professionnel</option></select></label>
 <label><span>Civilité :</span><select name="civilite"><option value="">Sélectionner</option><option>Madame</option><option>Monsieur</option></select></label>
@@ -5033,6 +5033,7 @@ function cpAfficherTypeEvenement() {
     document.getElementById("cp-ponctuelle-devis").hidden = !ponctuelle;
     form.querySelectorAll(".cp-ponctuelle-extra").forEach(el=>el.hidden=!ponctuelle);
     form.elements.statut.closest("label").hidden=ponctuelle;
+    form.elements.motif.closest("label").hidden=ponctuelle;
     document.getElementById("cp-ponctuelle-statut").hidden=!ponctuelle;
     form.querySelector(".cp-destination-segments").hidden=ponctuelle;
     if(ponctuelle)form.elements.destination.value="client";
@@ -5099,7 +5100,7 @@ function cpAfficherTypeEvenement() {
  let opened=null;
  const phone=form.elements.telephone;phone.addEventListener('input',()=>{phone.value=phone.value.replace(/[^0-9]/g,'').slice(0,10);});
  function close(){if(opened){opened.panel.hidden=true;opened.button.setAttribute('aria-expanded','false');opened=null;}}
- function dot(value){const d=document.createElement('span');d.className='cp-dot';d.style.background=value==='pris'?'#ff3b30':'#34c759';return d;}
+ function dot(value){const d=document.createElement('span');d.className='cp-dot';d.style.background=({'Programmée':'#007AFF','À programmer':'#FF9500','À confirmer':'#AF52DE','Passage libre':'#5AC8FA','Sous-traitée':'#5856D6','Rendez-vous':'#FFCC00','Terminée':'#34C759','Facturée':'#008F70','Annulée':'#FF3B30',pris:'#ff3b30',effectue:'#34c759'})[value]||'#8e8e93';return d;}
  for(const field of form.querySelectorAll('input:not([type=radio]):not([type=checkbox]):not([type=date]):not([type=time]),textarea')){
  const wrap=document.createElement('div');wrap.className='cp-text-wrap';field.before(wrap);wrap.append(field);
  const icon=document.createElement('span');icon.className='cp-text-icon';icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 4h10M8 4v9M5 13h6"/></svg>';wrap.append(icon);
@@ -5136,9 +5137,9 @@ function cpAfficherTypeEvenement() {
      el.value=v;cpValidate(false);
    });
  }
- function sync(){if(manual){manual.value=el.type==='date'?el.value.split('-').reverse().join('/'):el.value;if(el.type==='time')manual.dataset.cpTimePrevious=manual.value;}button.replaceChildren();if(el.name==='statut')button.append(dot(el.value));const t=document.createElement('span');t.textContent=el.tagName==='SELECT'?el.selectedOptions[0]?.textContent:el.type==='date'&&el.value?new Date(el.value+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):el.value||'Sélectionner';if(!el.value)t.classList.add('cp-placeholder');button.append(t);const arrow=document.createElement('span');arrow.className='cp-chevron';arrow.innerHTML=el.type==='date'?'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="2" y="4" width="12" height="10" rx="2"/><path d="M5 2v4m6-4v4M2 7h12"/></svg>':'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 6 3-3 3 3m-6 4 3 3 3-3"/></svg>';button.append(arrow);}
+ function sync(){if(manual){manual.value=el.type==='date'?el.value.split('-').reverse().join('/'):el.value;if(el.type==='time')manual.dataset.cpTimePrevious=manual.value;}button.replaceChildren();if(el.name==='statut'||el.name==='statutPrestation')button.append(dot(el.value));const t=document.createElement('span');t.textContent=el.tagName==='SELECT'?el.selectedOptions[0]?.textContent:el.type==='date'&&el.value?new Date(el.value+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):el.value||'Sélectionner';if(!el.value)t.classList.add('cp-placeholder');button.append(t);const arrow=document.createElement('span');arrow.className='cp-chevron';arrow.innerHTML=el.type==='date'?'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><rect x="2" y="4" width="12" height="10" rx="2"/><path d="M5 2v4m6-4v4M2 7h12"/></svg>':'<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 6 3-3 3 3m-6 4 3 3 3-3"/></svg>';button.append(arrow);}
  function choose(v){el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));sync();close();button.focus();cpValidate(false);}
- function option(label,v){const b=document.createElement('button');b.type='button';b.className='cp-option';b.setAttribute('aria-selected',String(el.value===v));const tick=document.createElement('span');tick.className='cp-tick';tick.textContent=el.value===v?'✓':'';b.append(tick);if(el.name==='statut')b.append(dot(v));b.append(document.createTextNode(label));b.onclick=()=>choose(v);panel.append(b);}
+ function option(label,v){const b=document.createElement('button');b.type='button';b.className='cp-option';b.setAttribute('aria-selected',String(el.value===v));const tick=document.createElement('span');tick.className='cp-tick';tick.textContent=el.value===v?'✓':'';b.append(tick);if(el.name==='statut'||el.name==='statutPrestation')b.append(dot(v));b.append(document.createTextNode(label));b.onclick=()=>choose(v);panel.append(b);}
  function calendar(d){panel.replaceChildren();const head=document.createElement('div');head.className='mini-calendar-head';const title=document.createElement('span');title.className='mini-calendar-title';title.textContent=capitalizeFirstLetter(d.toLocaleDateString('fr-FR',{month:'long',year:'numeric'}));head.append(title);const nav=document.createElement('span');nav.className='mini-calendar-nav';for(const n of [-1,1]){const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',n<0?'Mois précédent':'Mois suivant');b.innerHTML='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+(n<0?'m10 3-5 5 5 5':'m6 3 5 5-5 5')+'"/></svg>';b.onclick=(event)=>{event.stopPropagation();calendar(new Date(d.getFullYear(),d.getMonth()+n,1));};nav.append(b);}head.append(nav);panel.append(head);const grid=document.createElement('div');grid.className='mini-calendar-grid';for(const l of ['L','M','M','J','V','S','D']){const t=document.createElement('span');t.className='mini-calendar-weekday';t.textContent=l;grid.append(t);}const start=getStartOfWeek(new Date(d.getFullYear(),d.getMonth(),1));for(let i=0;i<42;i++){const day=new Date(start);day.setDate(start.getDate()+i);const k=dateKey(day);const b=document.createElement('button');b.type='button';b.className='mini-calendar-day';if(day.getMonth()!==d.getMonth())b.classList.add('outside');if(k===el.value)b.classList.add('selected');if(k===dateKey(new Date()))b.classList.add('today');b.textContent=day.getDate();b.onclick=()=>choose(k);grid.append(b);}panel.append(grid);}
  function render(){panel.replaceChildren();panel.style.width=el.type==='date'?'220px':'max-content';if(el.tagName==='SELECT'){for(const o of el.options)option(o.textContent,o.value);}else if(el.type==='date'){calendar(el.value?new Date(el.value+'T12:00:00'):new Date());}else{for(let i=0;i<1440;i+=5){const v=String(Math.floor(i/60)).padStart(2,'0')+':'+String(i%60).padStart(2,'0');option(v,v);}}}
  function position(){const r=button.getBoundingClientRect();const w=panel.offsetWidth,h=panel.offsetHeight;panel.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+'px';panel.style.top=Math.max(8,r.bottom+h+6<innerHeight?r.bottom+4:r.top-h-4)+'px';}
@@ -5161,7 +5162,7 @@ cpTipDialog.addEventListener('scroll',cpHideErrorTip,true);cpTipDialog.addEventL
 let cpAttempted=false;
 function cpClearErrors(){cpHideErrorTip();document.getElementById("cp-error-count").hidden=true;cpAttempted=false;document.querySelectorAll('#cp-rdv .cp-error').forEach(x=>x.remove());document.querySelectorAll('#cp-rdv [aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));}
 function cpAutre(){return document.getElementById("cp-rdv-form").elements.destination.value==="autre";}
-function cpDestination(){cpGlassForm();const autre=cpAutre(),f=document.getElementById("cp-rdv-form").elements;for(const id of ["cp-client-fields","cp-client-notifications","cp-client-space"]){const section=document.getElementById(id);section.hidden=autre;section.previousElementSibling.hidden=autre;}document.getElementById("cp-client-note").hidden=autre;f.nom.required=!autre;f.telephone.required=!autre&&(f.confirmationSms.checked||f.rappelSms.checked);f.email.required=!autre&&(f.confirmationEmail.checked||f.rappelEmail.checked);cpValidate(false);}
+function cpDestination(){cpGlassForm();const autre=cpAutre(),f=document.getElementById("cp-rdv-form").elements;for(const id of ["cp-client-fields","cp-client-notifications","cp-client-space"]){const section=document.getElementById(id);section.hidden=autre||(id==="cp-client-fields"&&f.typeEvenement.value==="ponctuelle");section.previousElementSibling.hidden=section.hidden;}document.getElementById("cp-client-note").hidden=autre;f.nom.required=!autre;f.telephone.required=!autre&&(f.confirmationSms.checked||f.rappelSms.checked);f.email.required=!autre&&(f.confirmationEmail.checked||f.rappelEmail.checked);cpValidate(false);}
 function cpValidate(force){
  if(document.getElementById("cp-rdv-form").elements.typeEvenement.value!=="rendezvous")return true;
  if(force)cpAttempted=true;
@@ -5310,5 +5311,40 @@ sendToWix({
 #cp-rdv:focus,#cp-rdv:focus-visible,#cp-photos:focus,#cp-photos:focus-visible,#cp-photo-done:focus,#cp-photo-done:focus-visible{outline:none!important;outline-offset:0!important;}
 #cp-photo-done:focus,#cp-photo-done:focus-visible{box-shadow:none!important;}
 </style>
-</body>
+<style>
+#cp-rdv .cp-rdv-segments input:checked+span,#cp-rdv .cp-rdv-segments label:active span,#cp-rdv .cp-rdv-segments label:hover span{background:transparent!important;color:inherit!important;}
+#cp-rdv #cp-types{background:#fff;border-radius:8px;padding:8px;font-size:13px;}
+#cp-rdv #cp-types summary{cursor:pointer;}
+#cp-rdv #cp-types-options label{display:flex;justify-content:flex-start;gap:8px;}
+#cp-rdv #cp-types-options input{width:16px;height:16px;accent-color:#ff3b30;}
+#cp-rdv #cp-duration-message{font-size:12px;color:#666;margin:4px 0;}
+</style><script>
+(function(){
+const form=document.getElementById('cp-rdv-form'),f=form.elements,d=f.dureePrestation,types=document.getElementById('cp-types');
+const msg=document.createElement('p');msg.id='cp-duration-message';msg.setAttribute('role','status');d.closest('label').append(msg);
+types.addEventListener('change',()=>{f.typePrestation.value=[...types.querySelectorAll('input:checked')].map(x=>x.value).join(', ');});
+f.typePrestation.addEventListener('click',()=>{types.open=!types.open;});
+let busy=false;
+const mins=v=>/^\\d{2}:[0-5]\\d$/.test(v)?Number(v.slice(0,2))*60+Number(v.slice(3)):null;
+const fmt=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+function sync(source){
+if(busy||f.typeEvenement.value!=='ponctuelle')return;
+const start=mins(f.debut.value),end=mins(f.fin.value),duration=mins(d.value);
+if(start===null)return;
+if(source==='duration'||(source==='debut'&&duration!==null)){
+if(duration===null||duration<=0)return;
+if(start+duration>=1440){msg.textContent='La fin doit rester dans la même journée.';return;}
+const next=fmt(start+duration);if(f.fin.value===next)return;
+busy=true;f.fin.value=next;f.fin.dispatchEvent(new Event('change',{bubbles:true}));busy=false;
+msg.textContent='Heure de fin mise à jour : '+next+'.';
+}else if(end!==null){
+if(end<=start){msg.textContent='La fin doit être après le début.';return;}
+const next=fmt(end-start);if(d.value===next)return;d.value=next;msg.textContent='Durée mise à jour : '+next+'.';
+}}
+d.addEventListener('input',()=>{const v=d.value.replace(/\\D/g,'').slice(0,4);d.value=v.length>2?v.slice(0,2)+':'+v.slice(2):v;});
+d.addEventListener('change',()=>sync('duration'));
+for(const k of ['debut','fin'])f[k].addEventListener('change',()=>sync(k));
+form.addEventListener('reset',()=>{msg.textContent='';types.open=false;});
+})();
+</script></body>
 </html>
