@@ -4780,7 +4780,7 @@ function renderCalendar() {
 
     const versionFooter = document.createElement("div");
     versionFooter.className = "clear-planner-version-footer";
-    versionFooter.textContent = "V69 - 09/12/2026 à 14:19:37";
+    versionFooter.textContent = "V70 - 09/12/2026 à 14:24:26";
     calendar.appendChild(versionFooter);
 }
 
@@ -5182,13 +5182,14 @@ sendToWix({
 });
 
 </script>
-<style id="cp-v69">
+<style id="cp-v70">
 .cp-create-toggle:focus, #cp-rdv .cp-rdv-segments input:focus+span,
 #cp-rdv input:not([type=checkbox]):focus, #cp-rdv select:focus, #cp-rdv textarea:focus {
  outline:none!important; box-shadow:none!important;
 }
 .cp-create-toggle:focus-visible { color:#ff3b30; background:#ffe5e3; }
-#cp-rdv .cp-rdv-segments input:focus-visible+span { text-decoration:underline; text-decoration-color:#ff3b30; text-underline-offset:3px; }
+#cp-rdv .cp-rdv-segments input:focus-visible+span { text-decoration:none!important; }
+#cp-rdv .cp-rdv-segments input:focus-visible:not(:checked)+span { background:#ffe5e3; }
 #cp-rdv input:not([type=checkbox]):focus-visible, #cp-rdv select:focus-visible, #cp-rdv textarea:focus-visible { outline:1px solid #ff3b30!important; outline-offset:0; }
 </style>
 </body>
