@@ -1,23 +1,21 @@
 name: Notification Telegram
 on:
-  workflow_run:
-    workflows: ["pages build and deployment"]
-    types: [completed]
-    branches: [main]
+  deployment_status:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   notify:
+    if: github.event_name == 'workflow_dispatch' || (github.event.deployment.environment == 'github-pages' && (github.event.deployment_status.state == 'success' || github.event.deployment_status.state == 'failure' || github.event.deployment_status.state == 'error'))
     runs-on: ubuntu-latest
     steps:
       - name: Envoyer la notification
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          RESULT: ${{ github.event.workflow_run.conclusion }}
-          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
-          RUN_URL: ${{ github.event.workflow_run.html_url }}
+          RESULT: ${{ github.event.deployment_status.state }}
+          SHA: ${{ github.event.deployment.sha || github.sha }}
+          RUN_URL: ${{ github.event.deployment_status.log_url }}
         run: |
           set -eu
           test -n "$TELEGRAM_BOT_TOKEN" && test -n "$TELEGRAM_CHAT_ID"
