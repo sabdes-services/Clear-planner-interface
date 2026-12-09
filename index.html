@@ -2488,7 +2488,7 @@ body.hour-line-hidden .current-time-gutter-dot { display:none !important; }
                 <strong>Chargement de votre planning</strong>
             </div>
         </div>
-        <div id="calendar-loading-version">V71 - 09/12/2026 à 14:26:04</div>
+        <div id="calendar-loading-version">V72 - 09/12/2026 à 14:28:59</div>
         </div>
     </div>
 </div>
@@ -5193,7 +5193,8 @@ sendToWix({
 .cp-create-toggle:focus-visible { color:#ff3b30; background:#ffe5e3; }
 #cp-rdv .cp-rdv-segments input:focus-visible+span { text-decoration:none!important; }
 #cp-rdv .cp-rdv-segments input:focus-visible:not(:checked)+span { background:#ffe5e3; }
-#cp-rdv input:not([type=checkbox]):focus-visible, #cp-rdv select:focus-visible, #cp-rdv textarea:focus-visible { outline:1px solid #ff3b30!important; outline-offset:0; }
+#cp-rdv input:not([type=checkbox]):focus-visible, #cp-rdv select:focus-visible, #cp-rdv textarea:focus-visible { outline:none!important; box-shadow:none!important; }
+#cp-rdv input:not([type=checkbox])[aria-invalid=true]:focus, #cp-rdv select[aria-invalid=true]:focus, #cp-rdv textarea[aria-invalid=true]:focus { outline:1px solid #ff3b30!important; outline-offset:0; }
 </style>
 <style id="cp-v71">
 .calendar-loading-stack { display:grid; justify-items:center; gap:9px; }
