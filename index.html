@@ -2452,6 +2452,27 @@ body.hour-line-hidden .current-time-gutter-dot { display:none !important; }
   .year-month-title { margin-left: max(0px, calc((100cqw - 6px) / 14 - 4px)); }
 }
 </style>
+<style id="cp-v68">
+/* Pas de contour gris au focus dans le formulaire ; repère clavier discret. */
+#cp-rdv input:not([type=checkbox]):focus,
+#cp-rdv select:focus,
+#cp-rdv textarea:focus,
+#cp-rdv .cp-rdv-segments input:focus+span {
+    outline:none!important;
+    box-shadow:none!important;
+}
+#cp-rdv input:not([type=checkbox]):focus-visible,
+#cp-rdv select:focus-visible,
+#cp-rdv textarea:focus-visible {
+    border-color:transparent!important;
+    background:#fff!important;
+}
+#cp-rdv .cp-rdv-segments input:focus-visible+span {
+    text-decoration:underline;
+    text-decoration-color:#ff3b30;
+    text-underline-offset:3px;
+}
+</style>
 </head>
 <body>
 
@@ -4779,7 +4800,7 @@ function renderCalendar() {
 
     const versionFooter = document.createElement("div");
     versionFooter.className = "clear-planner-version-footer";
-    versionFooter.textContent = "V67 - 09/12/2026 à 14:06:42";
+    versionFooter.textContent = "V68 - 09/12/2026 à 14:10:50";
     calendar.appendChild(versionFooter);
 }
 
