@@ -2488,7 +2488,7 @@ body.hour-line-hidden .current-time-gutter-dot { display:none !important; }
                 <strong>Chargement de votre planning</strong>
             </div>
         </div>
-        <div id="calendar-loading-version">V93 - 10/12/2026 à 01:46:54</div>
+        <div id="calendar-loading-version">V94 - 10/12/2026 à 01:50:39</div>
         </div>
     </div>
 </div>
@@ -5397,7 +5397,7 @@ const manualFile=document.createElement('input');manualFile.type='file';manualFi
 let pdfUrl=null,attachmentSerial=0;
 const pdfStatus=pdfSection.querySelector('p'),viewPdf=pdfSection.querySelector('[data-pdf=view]'),removePdf=pdfSection.querySelector('[data-pdf=remove]');
 function clearPdf(){attachmentSerial++;if(pdfUrl)URL.revokeObjectURL(pdfUrl);pdfUrl=null;viewPdf.hidden=removePdf.hidden=true;pdfStatus.textContent='';pdfStatus.hidden=true;pdfSection.querySelector('[data-pdf-label]').textContent='Joindre un devis PDF';manualFile.value='';}
-async function attachPdf(selected){const serial=++attachmentSerial;if(!selected||selected.size>15*1024*1024){pdfStatus.hidden=false;pdfStatus.textContent='PDF invalide ou supérieur à 15 Mo.';return false;}const head=await selected.slice(0,5).text();if(serial!==attachmentSerial||!dialog.open)return false;if(head!=='%PDF-'){pdfStatus.hidden=false;pdfStatus.textContent='Ce fichier ne semble pas être un PDF.';return false;}if(pdfUrl)URL.revokeObjectURL(pdfUrl);pdfUrl=URL.createObjectURL(new Blob([selected],{type:'application/pdf'}));pdfStatus.textContent=selected.name;pdfStatus.hidden=false;pdfSection.querySelector('[data-pdf-label]').textContent='Afficher le devis PDF';removePdf.hidden=false;return true;}
+async function attachPdf(selected){const serial=++attachmentSerial;if(!selected||selected.size>15*1024*1024){pdfStatus.hidden=false;pdfStatus.textContent='PDF invalide ou supérieur à 15 Mo.';return false;}const head=await selected.slice(0,5).text();if(serial!==attachmentSerial||!dialog.open)return false;if(head!=='%PDF-'){pdfStatus.hidden=false;pdfStatus.textContent='Ce fichier ne semble pas être un PDF.';return false;}if(pdfUrl)URL.revokeObjectURL(pdfUrl);pdfUrl=URL.createObjectURL(new Blob([selected],{type:'application/pdf'}));pdfStatus.textContent='';pdfStatus.hidden=true;pdfSection.querySelector('[data-pdf-label]').textContent='Afficher le devis PDF';removePdf.hidden=false;return true;}
 pdfSection.querySelector('[data-pdf=attach]').onclick=()=>{if(pdfUrl){viewPdf.click();return;}manualFile.value='';manualFile.click();};
 manualFile.onchange=async()=>{if(manualFile.files[0]){importSerial++;try{await attachPdf(manualFile.files[0]);}catch{pdfStatus.hidden=false;pdfStatus.textContent='Impossible de joindre ce PDF.';}}};
 viewPdf.onclick=()=>{if(pdfUrl){const a=document.createElement('a');a.href=pdfUrl;a.target='_blank';a.rel='noopener noreferrer';a.click();}};
@@ -5497,5 +5497,5 @@ document.addEventListener('pointerdown',e=>{if(!panel.contains(e.target)&&!previ
 #cp-rdv .cp-text-wrap[data-source=Manuel] input[name=referenceDevis]{padding-right:110px!important;}
 #cp-rdv .cp-text-wrap[data-source=Abby] input[name=referenceDevis]{padding-right:130px!important;}
 #cp-rdv .cp-text-wrap[data-source="Accès SAP"] input[name=referenceDevis]{padding-right:155px!important;}
-</style><style>#cp-rdv .cp-pdf-section{padding:0;display:grid;gap:4px;border-top:1px solid #dcdce0;}#cp-rdv .cp-pdf-actions{display:flex;align-items:center;gap:8px;}#cp-rdv .cp-pdf-main{flex:1;min-width:0;width:auto;}#cp-rdv .cp-pdf-main [data-pdf-label]{flex:1;text-align:left;}#cp-rdv .cp-pdf-actions [data-pdf=remove]{flex:0 0 30px;width:30px;height:30px;border:0;border-radius:50%;background:var(--cp-ui-icon-bg,#e5e5e9);color:#ff3b30;display:grid;place-items:center;padding:0;cursor:pointer;margin-right:8px;}#cp-rdv .cp-pdf-actions [data-pdf=remove] svg{width:17px;height:17px;}#cp-rdv .cp-pdf-section p{margin:0 10px 8px;color:#636366;overflow-wrap:anywhere;font-size:11px;}</style></body>
+</style><style>#cp-rdv .cp-pdf-section{padding:0;display:grid;gap:0;}#cp-rdv .cp-pdf-actions{display:flex;align-items:center;gap:8px;}#cp-rdv .cp-pdf-main{flex:1;min-width:0;width:auto;}#cp-rdv .cp-pdf-main [data-pdf-label]{flex:1;text-align:left;}#cp-rdv .cp-pdf-actions [data-pdf=remove]{flex:0 0 19px;width:19px;height:19px;border:0;border-radius:50%;background:var(--cp-ui-icon-bg,#e5e5e9);color:var(--cp-ui-muted,#8e8e93);display:grid;place-items:center;padding:0;cursor:pointer;margin-right:8px;}#cp-rdv .cp-pdf-actions [data-pdf=remove] svg{width:12px;height:12px;}#cp-rdv .cp-pdf-section p{margin:0 10px 8px;color:#636366;overflow-wrap:anywhere;font-size:11px;}</style></body>
 </html>
