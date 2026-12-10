@@ -2488,7 +2488,7 @@ body.hour-line-hidden .current-time-gutter-dot { display:none !important; }
                 <strong>Chargement de votre planning</strong>
             </div>
         </div>
-        <div id="calendar-loading-version">V88 - 10/12/2026 à 01:12:55</div>
+        <div id="calendar-loading-version">V89 - 10/12/2026 à 01:20:40</div>
         </div>
     </div>
 </div>
@@ -5382,13 +5382,18 @@ const panel=document.createElement('div');panel.id='cp-devis-panel';panel.classN
 const preview=document.createElement('div');preview.id='cp-devis-preview';preview.hidden=true;dialog.append(preview);preview.className='cp-picker-panel';
 let source='Manuel';
 function mark(name){const el=document.createElement('span');el.className='cp-source-mark';el.dataset.source=name;el.textContent=name;return el;}
-function paint(){trigger.replaceChildren(mark(source));field.placeholder=source==='Abby'?'Client ou référence du devis':'Référence du devis';}
+const badge=mark(source);badge.id='cp-devis-source';wrap.append(badge);
+const importButton=document.createElement('button');importButton.type='button';importButton.id='cp-devis-import';importButton.setAttribute('aria-label','Importer un devis PDF');importButton.title='Importer un devis PDF';importButton.innerHTML='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9v4h10V9M8 10V2M5 5l3-3 3 3"/></svg>';wrap.append(importButton);
+const edit=document.createElement('button');edit.type='button';edit.id='cp-devis-edit';edit.setAttribute('aria-label','Saisir la référence');edit.innerHTML='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3 4h10M8 4v9M5 13h6"/></svg>';edit.onclick=()=>field.focus();wrap.append(edit);
+trigger.innerHTML='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 6 3-3 3 3m-6 4 3 3 3-3"/></svg>';
+function paint(){badge.dataset.source=source;badge.textContent=source;importButton.hidden=source==='Manuel';wrap.dataset.source=source;field.placeholder=source==='Abby'?'Client ou référence du devis':'Référence du devis';}
 function close(){panel.hidden=true;preview.hidden=true;trigger.setAttribute('aria-expanded','false');}
 function position(p){const r=wrap.getBoundingClientRect();p.style.width=r.width+'px';p.style.left=r.left+'px';p.hidden=false;p.style.top=Math.max(8,Math.min(r.bottom+4,innerHeight-p.offsetHeight-8))+'px';}
 const file=document.createElement('input');file.type='file';file.accept='application/pdf,.pdf';file.hidden=true;dialog.append(file);
 file.onchange=()=>{if(!file.files[0])return;preview.replaceChildren();const p=document.createElement('p');p.textContent='PDF sélectionné : '+file.files[0].name+' — analyse non activée.';preview.append(p);position(preview);};
 function search(){if(source!=='Abby'||form.elements.typeEvenement.value!=='ponctuelle')return;panel.hidden=true;trigger.setAttribute('aria-expanded','false');preview.replaceChildren();const h=document.createElement('strong');h.textContent=field.value.trim()?'Résultats de recherche':'Derniers devis créés';const p=document.createElement('p');p.textContent='Connexion Abby non activée.';preview.append(h,p);position(preview);}
-function choose(name){close();source=name;paint();if(name==='Accès SAP'){file.value='';file.click();}else{field.focus();if(name==='Abby')search();}}
+importButton.onclick=()=>{close();file.value='';file.click();};
+function choose(name){close();source=name;paint();field.focus();if(name==='Abby')search();}
 for(const name of ['Abby','Accès SAP','Manuel']){const b=document.createElement('button');b.type='button';b.className='cp-option';b.append(mark(name),document.createTextNode(name==='Manuel'?'Saisie manuelle':'Devis '+name));b.onclick=()=>choose(name);panel.append(b);}
 trigger.onclick=()=>{if(!panel.hidden){close();return;}close();position(panel);trigger.setAttribute('aria-expanded','true');};
 field.addEventListener('focus',search);field.addEventListener('input',search);
@@ -5403,5 +5408,19 @@ document.addEventListener('pointerdown',e=>{if(!panel.contains(e.target)&&!previ
 #cp-rdv .cp-source-mark[data-source=Abby]{color:#5146a5;background:#eeeafc;}
 #cp-rdv .cp-source-mark[data-source="Accès SAP"]{color:#246b50;background:#e5f3eb;}
 #cp-rdv #cp-devis-preview{box-sizing:border-box;min-width:190px;}
+</style><style>
+#cp-rdv #cp-devis-trigger,#cp-rdv #cp-devis-import,#cp-rdv #cp-devis-edit{position:absolute;top:50%;transform:translateY(-50%);width:22px;min-width:22px;height:22px;padding:0;border:0;border-radius:50%;background:#e5e5e9;color:#8e8e93;display:grid;place-items:center;cursor:pointer;}
+#cp-rdv #cp-devis-trigger{right:4px;}
+#cp-rdv #cp-devis-import{right:30px;}
+#cp-rdv #cp-devis-edit{right:56px;}
+#cp-rdv .cp-text-wrap[data-source=Manuel] #cp-devis-edit{right:30px;}
+#cp-rdv #cp-devis-import svg,#cp-rdv #cp-devis-edit svg{width:14px;height:14px;}
+#cp-rdv #cp-devis-source{position:absolute;right:82px;top:50%;transform:translateY(-50%);border-radius:999px;padding:4px 8px;line-height:14px;pointer-events:none;}
+#cp-rdv .cp-text-wrap[data-source=Manuel] #cp-devis-source{right:56px;}
+#cp-rdv .cp-source-mark[data-source=Abby]{background:#AF52DE;color:#fff;}
+#cp-rdv .cp-source-mark[data-source="Accès SAP"]{background:#0040A8;color:#fff;}
+#cp-rdv .cp-text-wrap[data-source=Manuel] input[name=referenceDevis]{padding-right:110px!important;}
+#cp-rdv .cp-text-wrap[data-source=Abby] input[name=referenceDevis]{padding-right:130px!important;}
+#cp-rdv .cp-text-wrap[data-source="Accès SAP"] input[name=referenceDevis]{padding-right:155px!important;}
 </style></body>
 </html>
