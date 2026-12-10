@@ -2488,7 +2488,7 @@ body.hour-line-hidden .current-time-gutter-dot { display:none !important; }
                 <strong>Chargement de votre planning</strong>
             </div>
         </div>
-        <div id="calendar-loading-version">V105 - 10/12/2026 à 02:37:53</div>
+        <div id="calendar-loading-version">V106 - 10/12/2026 à 02:41:05</div>
         </div>
     </div>
 </div>
@@ -4929,7 +4929,7 @@ window.addEventListener("message", event => {
             if (filterAppointments) filterAppointments.checked = true;
             renderCalendar();
             document.getElementById("cp-rdv").close();
-            cpToast(cpEditId?"Rendez-vous modifié":"Rendez-vous créé",cpEditId?"edit":"create");
+            cpToast(message.item?.typeEvenement==="ponctuelle"?"Prestation créée":cpEditId?"Rendez-vous modifié":"Rendez-vous créé",cpEditId?"edit":"create");
         } else document.getElementById("cp-rdv-status").textContent = message.error || "Enregistrement impossible.";
     }
     if (message.type === "clearPlanner:loadInterventions") {
@@ -5043,11 +5043,11 @@ function cpAfficherTypeEvenement() {
     rows[1].firstElementChild.textContent=ponctuelle?"Confirmation de la prestation":"Confirmation du rendez-vous";
     rows[2].firstElementChild.textContent=ponctuelle?"Rappel de la prestation":"Rappel du rendez-vous";
     form.querySelector(".cp-visible-client span").textContent=ponctuelle?"Afficher la prestation dans l’espace client":"Afficher le rendez-vous dans l’espace client";
-    form.querySelector(".cp-rdv-hint:not([role])").textContent=ponctuelle?"Aperçu du formulaire : aucune donnée ne sera enregistrée.":"Les préférences seront enregistrées. Aucun message ne sera envoyé et aucun rendez-vous ne sera publié pour le moment.";
-    if(ponctuelle)document.getElementById("cp-rdv-status").textContent="Aperçu du formulaire — enregistrement indisponible.";
+    form.querySelector(".cp-rdv-hint:not([role])").textContent=ponctuelle?"Les notifications et la publication client ne sont pas activées.":"Les préférences seront enregistrées. Aucun message ne sera envoyé et aucun rendez-vous ne sera publié pour le moment.";
+    if(ponctuelle&&!cpSaving)document.getElementById("cp-rdv-status").textContent="";
     else if(document.getElementById("cp-rdv-status").textContent.startsWith("Aperçu du formulaire"))document.getElementById("cp-rdv-status").textContent="";
     const submit = form.querySelector("button[type=submit]");
-    submit.disabled = !rdv || cpSaving;
+    submit.disabled = (!rdv && !ponctuelle) || cpSaving;
     submit.innerHTML = cpSaving ? '<span class="cp-spin"></span> Enregistrement…' : 'Enregistrer';
     cpGlassForm();
 }
@@ -5073,11 +5073,12 @@ function cpAfficherTypeEvenement() {
     form.elements.fin.addEventListener("input", verifierHeures);
     form.addEventListener("submit", async event => {
         event.preventDefault();
-        if(form.elements.typeEvenement.value !== "rendezvous") return;
+        if(!["rendezvous","ponctuelle"].includes(form.elements.typeEvenement.value)) return;
         verifierHeures();
         if (!cpValidate(true)) return;
-        if (cpSaving || form.elements.typeEvenement.value !== "rendezvous") return;
+        if (cpSaving) return;
         const data = Object.fromEntries(new FormData(form));
+        if(data.typeEvenement==="ponctuelle"){const status=document.getElementById("cp-rdv-status");if(!data.clientPonctuel.trim()||!data.typePrestation.trim()||!data.date||!data.debut||!data.fin||data.fin<=data.debut){status.textContent="Client, prestation et horaires valides obligatoires.";return;}if(form.dataset.pdfAttached==="true"&&!form.dataset.devisPdf){status.textContent="Attendez le stockage du devis PDF.";return;}data.devisPdf=form.dataset.devisPdf||"";}
         for (const key of ["confirmationSms","confirmationEmail","rappelSms","rappelEmail","visibleClient"]) data[key] = form.elements[key].checked;
         if(cpAutre()){data.typeClient="autre";for(const k of ["nom","prenom","civilite","societe","telephone","email","noteClient"])data[k]="";for(const k of ["confirmationSms","confirmationEmail","rappelSms","rappelEmail","visibleClient"])data[k]=false;}
         data.debut = new Date(data.date + "T" + data.debut).toISOString();
@@ -5162,7 +5163,7 @@ cpTipDialog.addEventListener('scroll',cpHideErrorTip,true);cpTipDialog.addEventL
 let cpAttempted=false;
 function cpClearErrors(){cpHideErrorTip();document.getElementById("cp-error-count").hidden=true;cpAttempted=false;document.querySelectorAll('#cp-rdv .cp-error').forEach(x=>x.remove());document.querySelectorAll('#cp-rdv [aria-invalid]').forEach(x=>x.removeAttribute('aria-invalid'));}
 function cpAutre(){return document.getElementById("cp-rdv-form").elements.destination.value==="autre";}
-function cpDestination(){cpGlassForm();const autre=cpAutre(),f=document.getElementById("cp-rdv-form").elements;for(const id of ["cp-client-fields","cp-client-notifications","cp-client-space"]){const section=document.getElementById(id);section.hidden=autre||(id==="cp-client-fields"&&f.typeEvenement.value==="ponctuelle");section.previousElementSibling.hidden=section.hidden;}document.getElementById("cp-client-note").hidden=autre;f.nom.required=!autre;f.telephone.required=!autre&&(f.confirmationSms.checked||f.rappelSms.checked);f.email.required=!autre&&(f.confirmationEmail.checked||f.rappelEmail.checked);cpValidate(false);}
+function cpDestination(){cpGlassForm();const autre=cpAutre(),f=document.getElementById("cp-rdv-form").elements;for(const id of ["cp-client-fields","cp-client-notifications","cp-client-space"]){const section=document.getElementById(id);section.hidden=autre||(id==="cp-client-fields"&&f.typeEvenement.value==="ponctuelle");section.previousElementSibling.hidden=section.hidden;}document.getElementById("cp-client-note").hidden=autre;f.nom.required=!autre&&f.typeEvenement.value!=="ponctuelle";f.motif.required=f.typeEvenement.value==="rendezvous";f.telephone.required=!autre&&(f.confirmationSms.checked||f.rappelSms.checked);f.email.required=!autre&&(f.confirmationEmail.checked||f.rappelEmail.checked);cpValidate(false);}
 function cpValidate(force){
  if(document.getElementById("cp-rdv-form").elements.typeEvenement.value!=="rendezvous")return true;
  if(force)cpAttempted=true;
@@ -5396,15 +5397,15 @@ document.getElementById('cp-ponctuelle-devis').append(pdfSection);
 const manualFile=document.createElement('input');manualFile.type='file';manualFile.accept='application/pdf,.pdf';manualFile.hidden=true;dialog.append(manualFile);
 let pdfUrl=null,attachmentSerial=0;
 const pdfStatus=pdfSection.querySelector('p'),viewPdf=pdfSection.querySelector('[data-pdf=view]'),removePdf=pdfSection.querySelector('[data-pdf=remove]');
-function clearPdf(){attachmentSerial++;securePdf=null;storePending=false;clearTimeout(storeTimer);if(pdfUrl)URL.revokeObjectURL(pdfUrl);pdfUrl=null;viewPdf.hidden=removePdf.hidden=true;pdfStatus.textContent='';pdfStatus.hidden=true;pdfSection.querySelector('[data-pdf-label]').textContent='Joindre un devis PDF';manualFile.value='';}
-async function attachPdf(selected){const serial=++attachmentSerial;securePdf=null;storePending=false;clearTimeout(storeTimer);if(!selected||selected.size>15*1024*1024){pdfStatus.hidden=false;pdfStatus.textContent='PDF invalide ou supérieur à 15 Mo.';return false;}const head=await selected.slice(0,5).text();if(serial!==attachmentSerial||!dialog.open)return false;if(head!=='%PDF-'){pdfStatus.hidden=false;pdfStatus.textContent='Ce fichier ne semble pas être un PDF.';return false;}if(pdfUrl)URL.revokeObjectURL(pdfUrl);pdfUrl=URL.createObjectURL(new Blob([selected],{type:'application/pdf'}));pdfStatus.textContent='';pdfStatus.hidden=true;pdfSection.querySelector('[data-pdf-label]').textContent='Afficher le devis PDF';removePdf.hidden=false;prepareSecurePdf();return true;}
+function clearPdf(){delete form.dataset.devisPdf;delete form.dataset.pdfAttached;attachmentSerial++;securePdf=null;storePending=false;clearTimeout(storeTimer);if(pdfUrl)URL.revokeObjectURL(pdfUrl);pdfUrl=null;viewPdf.hidden=removePdf.hidden=true;pdfStatus.textContent='';pdfStatus.hidden=true;pdfSection.querySelector('[data-pdf-label]').textContent='Joindre un devis PDF';manualFile.value='';}
+async function attachPdf(selected){const serial=++attachmentSerial;securePdf=null;storePending=false;clearTimeout(storeTimer);if(!selected||selected.size>15*1024*1024){pdfStatus.hidden=false;pdfStatus.textContent='PDF invalide ou supérieur à 15 Mo.';return false;}const head=await selected.slice(0,5).text();if(serial!==attachmentSerial||!dialog.open)return false;if(head!=='%PDF-'){pdfStatus.hidden=false;pdfStatus.textContent='Ce fichier ne semble pas être un PDF.';return false;}if(pdfUrl)URL.revokeObjectURL(pdfUrl);pdfUrl=URL.createObjectURL(new Blob([selected],{type:'application/pdf'}));delete form.dataset.devisPdf;form.dataset.pdfAttached="true";pdfStatus.textContent='';pdfStatus.hidden=true;pdfSection.querySelector('[data-pdf-label]').textContent='Afficher le devis PDF';removePdf.hidden=false;prepareSecurePdf();return true;}
 pdfSection.querySelector('[data-pdf=attach]').onclick=()=>{if(pdfUrl){viewPdf.click();return;}manualFile.value='';manualFile.click();};
 manualFile.onchange=()=>importSelectedPdf(manualFile.files[0],true);
 let securePdf=null,storePending=false,storeTimer;
 function pdfError(msg){pdfStatus.hidden=false;pdfStatus.textContent=msg;}
 async function prepareSecurePdf(){if(!pdfUrl||storePending)return;if(securePdf&&securePdf.serial===attachmentSerial)return;const serial=attachmentSerial;storePending=true;pdfError('Préparation du lien sécurisé…');try{const blob=await (await fetch(pdfUrl)).blob();if(blob.size>5*1024*1024)throw Error('PDF supérieur à 5 Mo.');const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=reject;reader.readAsDataURL(blob);});if(serial!==attachmentSerial)return;sendToWix({type:'clearPlanner:storeQuotePdf',serial,data});storeTimer=setTimeout(()=>{if(serial===attachmentSerial){storePending=false;pdfError('Wix ne répond pas. Réessayez.');}},30000);}catch(e){if(serial===attachmentSerial){storePending=false;pdfError(e.message||'PDF indisponible.');}}}
 viewPdf.onclick=()=>{if(!pdfUrl)return;if(securePdf&&securePdf.serial===attachmentSerial&&Date.now()-securePdf.time<29*60000){const link=document.createElement('a');link.href=securePdf.url;link.target='_blank';link.rel='noopener noreferrer';document.body.append(link);link.click();link.remove();return;}securePdf=null;prepareSecurePdf();};
-window.addEventListener('message',e=>{if(!cpIsWixMessage(e)||!dialog.open)return;const m=e.data;if(m?.type!=='clearPlanner:storeQuotePdfResult'||m.serial!==attachmentSerial||!storePending)return;clearTimeout(storeTimer);storePending=false;if(m.error||typeof m.result?.url!=='string'||!m.result.url.startsWith('https://')){pdfError(m.error||'Lien sécurisé indisponible.');return;}securePdf={...m.result,serial:m.serial,time:Date.now()};pdfStatus.hidden=true;pdfStatus.textContent='';});
+window.addEventListener('message',e=>{if(!cpIsWixMessage(e)||!dialog.open)return;const m=e.data;if(m?.type!=='clearPlanner:storeQuotePdfResult'||m.serial!==attachmentSerial||!storePending)return;clearTimeout(storeTimer);storePending=false;if(m.error||typeof m.result?.url!=='string'||!m.result.url.startsWith('https://')){pdfError(m.error||'Lien sécurisé indisponible.');return;}securePdf={...m.result,serial:m.serial,time:Date.now()};form.dataset.devisPdf=m.result.fileUrl||"";pdfStatus.hidden=true;pdfStatus.textContent='';});
 removePdf.onclick=()=>{importSerial++;clearPdf();};
 form.addEventListener('reset',clearPdf);dialog.addEventListener('close',clearPdf);
 
