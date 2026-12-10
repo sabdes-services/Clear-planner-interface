@@ -2488,7 +2488,7 @@ body.hour-line-hidden .current-time-gutter-dot { display:none !important; }
                 <strong>Chargement de votre planning</strong>
             </div>
         </div>
-        <div id="calendar-loading-version">V89 - 10/12/2026 à 01:20:40</div>
+        <div id="calendar-loading-version">V90 - 10/12/2026 à 01:30:30</div>
         </div>
     </div>
 </div>
@@ -5390,7 +5390,60 @@ function paint(){badge.dataset.source=source;badge.textContent=source;importButt
 function close(){panel.hidden=true;preview.hidden=true;trigger.setAttribute('aria-expanded','false');}
 function position(p){const r=wrap.getBoundingClientRect();p.style.width=r.width+'px';p.style.left=r.left+'px';p.hidden=false;p.style.top=Math.max(8,Math.min(r.bottom+4,innerHeight-p.offsetHeight-8))+'px';}
 const file=document.createElement('input');file.type='file';file.accept='application/pdf,.pdf';file.hidden=true;dialog.append(file);
-file.onchange=()=>{if(!file.files[0])return;preview.replaceChildren();const p=document.createElement('p');p.textContent='PDF sélectionné : '+file.files[0].name+' — analyse non activée.';preview.append(p);position(preview);};
+let importSerial=0;
+function parseQuote(rows){
+const all=rows.map(r=>r.text).join('\n'), sap=/ACC[ÈE]S SAP/i.test(all)&&/DEVIS\s*:/i.test(all);
+const ref=sap?all.match(/DEVIS\s*:\s*([A-Z0-9-]+)/i)?.[1]:all.match(/\bDE\d{2}-\d+\b/i)?.[0];
+if(!ref)throw Error('Modèle de devis non reconnu. Vérifiez le document.');
+const header=rows.filter(r=>r.page===1&&r.y<310);
+const right=header.map(r=>r.parts.filter(p=>p.x>r.width*.48).map(p=>p.str).join(' ').trim()).filter(Boolean);
+let client='',address='';
+const postal=right.findIndex(t=>/^\d{5}\s+\S/.test(t));
+if(postal>=2){client=right[postal-2].replace(/^(Mme|M\.|Monsieur|Madame)\s+/i,'');address=right[postal-1]+', '+right[postal];}
+if(sap&&/Adresse d.intervention/i.test(all)&&!/Idem que l.adresse de facturation/i.test(all))address='';
+const total=all.match(/Total\s+HT\s+([\d\s.,]+)\s*€/i);
+const ht=total?Number(total[1].replace(/\s/g,'').replace(',','.')):null;
+const details=[];let active=false;
+for(const r of rows.filter(r=>r.page===1)){
+if(/Désignation et description|CATÉGORIE.*PRESTATION/i.test(r.text)){active=true;continue;}
+if(active&&/Conditions de paiement|Total HT|Accès aux Services|Date et signature/i.test(r.text))break;
+if(!active)continue;
+let t=r.parts.filter(p=>p.x>= (sap?r.width*.27:0)&&p.x<r.width*.63).map(p=>p.str).join(' ').trim();
+if(t&&!/^\d|^ménagers$/i.test(t))details.push(t);
+}
+const detail=details.join('\n'), types=[];
+if(/vitre|vitrage/i.test(detail))types.push('Vitres');
+if(/espace[s]? vert|jardin|tonte|haie/i.test(detail))types.push('Espaces verts');
+if(/ménage|entretien de la maison|nettoyage(?!\s+(?:des|de|du|d['’])?\s*vitr)/i.test(detail)&&!types.includes('Vitres'))types.push('Nettoyage');
+return {source:sap?'Accès SAP':'Abby',ref,client,address,ht:Number.isFinite(ht)?ht:null,detail,types};
+}
+file.onchange=async()=>{
+const selected=file.files[0];if(!selected)return;
+const serial=++importSerial;
+function notice(t){preview.replaceChildren();const p=document.createElement('p');p.textContent=t;preview.append(p);position(preview);}
+try{
+if(selected.size>15*1024*1024)throw Error('PDF trop volumineux (15 Mo maximum).');
+notice('Lecture locale du PDF…');
+const pdfjs=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.mjs');
+pdfjs.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.mjs';
+const doc=await pdfjs.getDocument({data:new Uint8Array(await selected.arrayBuffer()),isEvalSupported:false,disableFontFace:true}).promise;
+const rows=[];
+try{if(doc.numPages>20)throw Error('PDF trop long (20 pages maximum).');
+for(let n=1;n<=Math.min(doc.numPages,2);n++){
+const page=await doc.getPage(n),v=page.getViewport({scale:1}),content=await page.getTextContent(),groups=[];
+for(const item of content.items){if(!item.str?.trim())continue;const y=v.height-item.transform[5];let row=groups.find(g=>Math.abs(g.y-y)<3);if(!row){row={page:n,y,width:v.width,parts:[]};groups.push(row);}row.parts.push({x:item.transform[4],str:item.str});}
+for(const row of groups.sort((a,b)=>a.y-b.y)){row.parts.sort((a,b)=>a.x-b.x);row.text=row.parts.map(p=>p.str).join(' ');rows.push(row);}
+}}finally{await doc.destroy();}
+if(serial!==importSerial||!dialog.open||form.elements.typeEvenement.value!=='ponctuelle')return;
+const q=parseQuote(rows),f=form.elements;
+if(!confirm('Importer le devis '+q.ref+' et remplacer les informations reconnues du formulaire ?')){close();return;}
+source=q.source;paint();field.value=q.ref;
+for(const [k,v] of Object.entries({clientPonctuel:q.client,adresse:q.address,detailsPrestation:q.detail,montantHT:q.ht===null?'':q.ht.toFixed(2).replace('.',',')})){if(v||k==='montantHT')f[k].value=v;}
+const types=document.getElementById('cp-types');for(const box of types.querySelectorAll('input[type=checkbox]'))box.checked=q.types.includes(box.value);types.dispatchEvent(new Event('change',{bubbles:true}));
+notice('Devis importé. Vérifiez les informations'+(q.ht===null?' — montant HT non indiqué.':'.')+' Durée à renseigner.');
+}catch(e){if(serial===importSerial&&dialog.open)notice('Import impossible : '+(e.message||'PDF illisible')+'. Saisie manuelle disponible.');}
+};
+dialog.addEventListener('close',()=>{importSerial++;});form.addEventListener('reset',()=>{importSerial++;});
 function search(){if(source!=='Abby'||form.elements.typeEvenement.value!=='ponctuelle')return;panel.hidden=true;trigger.setAttribute('aria-expanded','false');preview.replaceChildren();const h=document.createElement('strong');h.textContent=field.value.trim()?'Résultats de recherche':'Derniers devis créés';const p=document.createElement('p');p.textContent='Connexion Abby non activée.';preview.append(h,p);position(preview);}
 importButton.onclick=()=>{close();file.value='';file.click();};
 function choose(name){close();source=name;paint();field.focus();if(name==='Abby')search();}
