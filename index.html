@@ -2488,7 +2488,7 @@ body.hour-line-hidden .current-time-gutter-dot { display:none !important; }
                 <strong>Chargement de votre planning</strong>
             </div>
         </div>
-        <div id="calendar-loading-version">V101 - 10/12/2026 à 02:20:01</div>
+        <div id="calendar-loading-version">V102 - 10/12/2026 à 02:24:35</div>
         </div>
     </div>
 </div>
@@ -5400,7 +5400,7 @@ function clearPdf(){attachmentSerial++;if(pdfUrl)URL.revokeObjectURL(pdfUrl);pdf
 async function attachPdf(selected){const serial=++attachmentSerial;if(!selected||selected.size>15*1024*1024){pdfStatus.hidden=false;pdfStatus.textContent='PDF invalide ou supérieur à 15 Mo.';return false;}const head=await selected.slice(0,5).text();if(serial!==attachmentSerial||!dialog.open)return false;if(head!=='%PDF-'){pdfStatus.hidden=false;pdfStatus.textContent='Ce fichier ne semble pas être un PDF.';return false;}if(pdfUrl)URL.revokeObjectURL(pdfUrl);pdfUrl=URL.createObjectURL(new Blob([selected],{type:'application/pdf'}));pdfStatus.textContent='';pdfStatus.hidden=true;pdfSection.querySelector('[data-pdf-label]').textContent='Afficher le devis PDF';removePdf.hidden=false;return true;}
 pdfSection.querySelector('[data-pdf=attach]').onclick=()=>{if(pdfUrl){viewPdf.click();return;}manualFile.value='';manualFile.click();};
 manualFile.onchange=()=>importSelectedPdf(manualFile.files[0],true);
-viewPdf.onclick=()=>{if(!pdfUrl)return;const opened=window.open(pdfUrl,'_blank');if(opened){try{opened.opener=null;}catch{}}else{pdfStatus.hidden=false;pdfStatus.textContent='Ouverture du PDF bloquée par le navigateur ou Wix. Autorisez les fenêtres contextuelles.';}};
+viewPdf.onclick=()=>{if(!pdfUrl)return;const opened=window.open('about:blank','_blank');if(opened){try{opened.opener=null;opened.location.replace(pdfUrl);}catch{try{opened.close();}catch{} }}pdfStatus.hidden=false;pdfStatus.replaceChildren(document.createTextNode('Si le PDF ne s’ouvre pas, '));const download=document.createElement('a');download.href=pdfUrl;download.download='devis.pdf';download.textContent='télécharger le PDF';download.style.color='#007aff';pdfStatus.append(download);};
 removePdf.onclick=()=>{importSerial++;clearPdf();};
 form.addEventListener('reset',clearPdf);dialog.addEventListener('close',clearPdf);
 
