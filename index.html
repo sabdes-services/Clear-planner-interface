@@ -2488,7 +2488,7 @@ body.hour-line-hidden .current-time-gutter-dot { display:none !important; }
                 <strong>Chargement de votre planning</strong>
             </div>
         </div>
-        <div id="calendar-loading-version">V98 - 10/12/2026 à 02:03:04</div>
+        <div id="calendar-loading-version">V99 - 10/12/2026 à 02:10:50</div>
         </div>
     </div>
 </div>
@@ -5400,7 +5400,14 @@ function clearPdf(){attachmentSerial++;if(pdfUrl)URL.revokeObjectURL(pdfUrl);pdf
 async function attachPdf(selected){const serial=++attachmentSerial;if(!selected||selected.size>15*1024*1024){pdfStatus.hidden=false;pdfStatus.textContent='PDF invalide ou supérieur à 15 Mo.';return false;}const head=await selected.slice(0,5).text();if(serial!==attachmentSerial||!dialog.open)return false;if(head!=='%PDF-'){pdfStatus.hidden=false;pdfStatus.textContent='Ce fichier ne semble pas être un PDF.';return false;}if(pdfUrl)URL.revokeObjectURL(pdfUrl);pdfUrl=URL.createObjectURL(new Blob([selected],{type:'application/pdf'}));pdfStatus.textContent='';pdfStatus.hidden=true;pdfSection.querySelector('[data-pdf-label]').textContent='Afficher le devis PDF';removePdf.hidden=false;return true;}
 pdfSection.querySelector('[data-pdf=attach]').onclick=()=>{if(pdfUrl){viewPdf.click();return;}manualFile.value='';manualFile.click();};
 manualFile.onchange=()=>importSelectedPdf(manualFile.files[0],true);
-viewPdf.onclick=()=>{if(pdfUrl){const a=document.createElement('a');a.href=pdfUrl;a.target='_blank';a.rel='noopener noreferrer';a.click();}};
+const viewer=document.createElement('dialog');viewer.className='cp-pdf-viewer';viewer.innerHTML='<header><strong>Devis PDF</strong><button type="button" aria-label="Fermer">Fermer</button></header><div class="cp-pdf-pages" role="region" aria-label="Pages du devis"></div>';document.body.append(viewer);
+const pages=viewer.querySelector('.cp-pdf-pages');let viewSerial=0;
+viewer.querySelector('button').onclick=()=>viewer.close();
+viewer.addEventListener('close',()=>{viewSerial++;pages.replaceChildren();});
+dialog.addEventListener('close',()=>{if(viewer.open)viewer.close();});
+viewPdf.onclick=async()=>{if(!pdfUrl||viewer.open)return;const serial=++viewSerial;const url=pdfUrl;pages.textContent='Chargement du devis…';viewer.showModal();let doc;
+try{const lib=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.mjs');lib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.mjs';doc=await lib.getDocument({data:new Uint8Array(await (await fetch(url)).arrayBuffer()),isEvalSupported:false}).promise;if(serial!==viewSerial)return;pages.replaceChildren();for(let i=1;i<=doc.numPages;i++){if(serial!==viewSerial)return;const page=await doc.getPage(i);const base=page.getViewport({scale:1});const v=page.getViewport({scale:Math.min(2,Math.max(1,(pages.clientWidth-24)/base.width)*Math.min(devicePixelRatio||1,2))});const canvas=document.createElement('canvas');canvas.width=Math.ceil(v.width);canvas.height=Math.ceil(v.height);canvas.setAttribute('aria-label','Page '+i);await page.render({canvasContext:canvas.getContext('2d'),viewport:v}).promise;if(serial!==viewSerial)return;pages.append(canvas);page.cleanup();}}catch{if(serial===viewSerial)pages.textContent='Impossible d’afficher le devis PDF.';}finally{if(doc)await doc.destroy();}};
+
 removePdf.onclick=()=>{importSerial++;clearPdf();};
 form.addEventListener('reset',clearPdf);dialog.addEventListener('close',clearPdf);
 
@@ -5525,5 +5532,5 @@ document.addEventListener('pointerdown',e=>{if(!panel.contains(e.target)&&!previ
 #cp-rdv #cp-devis-preview .cp-abby-meta span:last-child{flex-shrink:0;}
 #cp-rdv #cp-devis-preview .cp-abby-name{display:block!important;flex:1;min-width:0;white-space:nowrap!important;overflow:hidden!important;color:#1d1d1f!important;font-size:13px!important;}
 #cp-rdv #cp-devis-preview .cp-abby-name.cp-overflow{mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent);-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent);}
-</style></body>
+</style><style>#cp-rdv #cp-ponctuelle-devis{gap:2px!important;}#cp-rdv #cp-ponctuelle-devis>label{margin:0!important;}#cp-rdv .cp-pdf-actions{position:relative;display:block;gap:0;}#cp-rdv .cp-pdf-main{width:100%!important;position:relative;padding-right:32px!important;}#cp-rdv .cp-pdf-actions:has([data-pdf=remove]:not([hidden])) .cp-pdf-main{padding-right:58px!important;}#cp-rdv .cp-pdf-main .cp-photo-chevron,#cp-rdv .cp-pdf-actions [data-pdf=remove]{position:absolute;top:50%;transform:translateY(-50%);right:7px;width:19px;height:19px;min-width:19px;margin:0;padding:0;background:var(--cp-ui-icon-bg);color:var(--cp-ui-muted);border-radius:50%;}#cp-rdv .cp-pdf-actions:has([data-pdf=remove]:not([hidden])) .cp-photo-chevron{right:33px;}#cp-rdv .cp-pdf-actions [hidden]{display:none!important;}#cp-rdv .cp-pdf-actions svg{flex-shrink:0;}#cp-rdv .cp-pdf-main .cp-photo-chevron svg,#cp-rdv .cp-pdf-actions [data-pdf=remove] svg{width:12px;height:12px;} .cp-pdf-viewer{width:min(900px,94vw);height:90vh;max-height:90vh;padding:0;border:0;border-radius:14px;background:#f2f2f7;color:#1c1c1e;overflow:hidden;} .cp-pdf-viewer[open]{display:flex;flex-direction:column;} .cp-pdf-viewer::backdrop{background:#0006;} .cp-pdf-viewer header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#fff;} .cp-pdf-viewer header button{border:0;border-radius:20px;padding:8px 14px;background:#e5e5ea;color:#007aff;cursor:pointer;} .cp-pdf-pages{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px;} .cp-pdf-pages canvas{display:block;width:100%;height:auto;margin:0 auto 12px;background:white;}</style></body>
 </html>
