@@ -2453,7 +2453,7 @@ body.hour-line-hidden .current-time-gutter-dot { display:none !important; }
 }
 </style>
 
-<style>#cp-rdv .cp-duration-slider{padding:12px;display:grid;gap:12px;}#cp-rdv .cp-duration-slider output{text-align:center;color:#ff3b30;font-size:23px;font-weight:600;}#cp-rdv .cp-duration-slider input[type=range]{appearance:auto!important;accent-color:#ff3b30;width:100%;height:28px;min-height:0;padding:0;background:transparent;}#cp-rdv .cp-duration-limits{display:flex;justify-content:space-between;font-size:11px;color:#636366;}#cp-rdv .cp-duration-slider button{background:#ff3b30;color:white;border:0;border-radius:999px;padding:8px;cursor:pointer;}</style><style>#cp-rdv .cp-pdf-section[hidden]{display:none!important;}#cp-rdv .cp-text-wrap[data-source=Abby] #cp-devis-source{right:61px!important;}#cp-rdv .cp-text-wrap[data-source=Abby] #cp-devis-edit{right:34px!important;}</style><style>#cp-rdv .cp-type-pills{display:flex;flex-wrap:wrap;gap:4px;white-space:normal}#cp-rdv .cp-type-pill{background:#e5e5ea;color:#3a3a3c;border-radius:20px;padding:4px 8px;font-size:12px;white-space:nowrap}</style><style>#cp-rdv .cp-type-pill{background:#ff3b30!important;color:white!important;display:inline-flex;align-items:center;gap:4px}</style></head>
+<style>#cp-rdv .cp-duration-slider{padding:12px;display:grid;gap:12px;}#cp-rdv .cp-duration-slider output{text-align:center;color:#ff3b30;font-size:23px;font-weight:600;}#cp-rdv .cp-duration-slider input[type=range]{appearance:auto!important;accent-color:#ff3b30;width:100%;height:28px;min-height:0;padding:0;background:transparent;}#cp-rdv .cp-duration-limits{display:flex;justify-content:space-between;font-size:11px;color:#636366;}#cp-rdv .cp-duration-slider button{background:#ff3b30;color:white;border:0;border-radius:999px;padding:8px;cursor:pointer;}</style><style>#cp-rdv .cp-pdf-section[hidden]{display:none!important;}#cp-rdv .cp-text-wrap[data-source=Abby] #cp-devis-source{right:61px!important;}#cp-rdv .cp-text-wrap[data-source=Abby] #cp-devis-edit{right:34px!important;}</style><style>#cp-rdv .cp-type-pills{display:flex;flex-wrap:wrap;gap:4px;white-space:normal}#cp-rdv .cp-type-pill{background:#e5e5ea;color:#3a3a3c;border-radius:20px;padding:4px 8px;font-size:12px;white-space:nowrap}</style><style>#cp-rdv .cp-type-pill{background:#ff3b30!important;color:white!important;display:inline-flex;align-items:center;gap:4px}</style><style>#cp-rdv .cp-picker-button{min-width:0;overflow:hidden}#cp-rdv .cp-picker-button>span:not(.cp-chevron){min-width:0;overflow:hidden;white-space:nowrap}#cp-rdv .cp-picker-button .cp-type-pills{display:flex;flex:1;flex-wrap:nowrap!important;white-space:nowrap!important;overflow:hidden;mask-image:linear-gradient(to right,#000 0%,#000 calc(100% - 22px),transparent 100%)}#cp-rdv .cp-type-pill{flex-shrink:0}#cp-rdv .cp-text-wrap input:not([type=checkbox]):not([type=radio]):not(:focus),#cp-rdv .cp-manual:not(:focus){text-overflow:clip;mask-image:linear-gradient(to right,#000 calc(100% - 24px),transparent)}#cp-time-confirm{border:0;border-radius:16px;padding:20px;max-width:min(340px,85vw);color:#1c1c1e;background:white;box-shadow:0 12px 40px #0003;font:15px -apple-system,BlinkMacSystemFont,sans-serif}#cp-time-confirm::backdrop{background:#0005}#cp-time-confirm p{line-height:1.5}#cp-time-confirm div{display:flex;gap:8px}#cp-time-confirm button{flex:1;border:0;border-radius:10px;padding:12px;background:#eee;color:#333}#cp-time-confirm [data-ok]{background:#ff3b30;color:white}</style></head>
 <body>
 
 <div id="app-layout" class="is-loading">
@@ -2488,7 +2488,7 @@ body.hour-line-hidden .current-time-gutter-dot { display:none !important; }
                 <strong>Chargement de votre planning</strong>
             </div>
         </div>
-        <div id="calendar-loading-version">V114 - 10/12/2026 à 11:19:15</div>
+        <div id="calendar-loading-version">V115 - 10/12/2026 à 11:24:56</div>
         </div>
     </div>
 </div>
@@ -5335,24 +5335,31 @@ types.addEventListener('change',renderTypes);
 document.addEventListener('pointerdown',e=>{if(!types.contains(e.target)&&!trigger.contains(e.target))closeTypes();});
 dialog.addEventListener('scroll',closeTypes,true);dialog.addEventListener('close',closeTypes);window.addEventListener('resize',closeTypes);dialog.addEventListener('keydown',e=>{if(e.key==='Escape'&&!types.hidden){e.preventDefault();e.stopPropagation();closeTypes();trigger.focus();}},true);
 renderTypes();
-let busy=false;
-const mins=v=>/^\\d{2}:[0-5]\\d$/.test(v)?Number(v.slice(0,2))*60+Number(v.slice(3)):null;
+let busy=false,previous=null;
+const mins=v=>/^\d{2}:[0-5]\d$/.test(v)?Number(v.slice(0,2))*60+Number(v.slice(3)):null;
 const fmt=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+const snapshot=()=>({debut:f.debut.value,fin:f.fin.value,dureePrestation:d.value});
+const modal=document.createElement('dialog');modal.id='cp-time-confirm';modal.innerHTML='<strong>Modifier les horaires ?</strong><p></p><div><button type="button" data-cancel>Annuler</button><button type="button" data-ok>Confirmer</button></div>';document.body.append(modal);
+let pending=null;
+function apply(values){busy=true;for(const [k,v] of Object.entries(values)){f[k].value=v;f[k].dispatchEvent(new Event('input',{bubbles:true}));f[k].dispatchEvent(new Event('change',{bubbles:true}));}busy=false;previous=snapshot();}
+function finish(ok){if(!pending)return;const p=pending;pending=null;modal.close();apply(ok?p.next:p.old);}
+modal.querySelector('[data-ok]').onclick=()=>finish(true);modal.querySelector('[data-cancel]').onclick=()=>finish(false);modal.addEventListener('cancel',e=>{e.preventDefault();finish(false);});
+form.addEventListener('pointerdown',e=>{if(!pending&&!busy)previous=snapshot();},true);
+form.addEventListener('focusin',()=>{if(!previous&&!busy)previous=snapshot();});
 function sync(source){
-if(busy||f.typeEvenement.value!=='ponctuelle')return;
+if(busy||pending||f.typeEvenement.value!=='ponctuelle')return;
 const start=mins(f.debut.value),end=mins(f.fin.value),duration=mins(d.value);
 if(start===null)return;
-if(source==='duration'||(source==='debut'&&duration!==null)){
-if(duration===null||duration<=0)return;
-const next=fmt((start+duration)%1440);if(f.fin.value===next)return;
-if(!confirm('Modifier l’heure de fin à '+next+(start+duration>=1440?' (lendemain)':'')+' ?')){busy=true;d.value=end===null?'':fmt((end-start+1440)%1440);d.dispatchEvent(new Event('change',{bubbles:true}));busy=false;return;}busy=true;f.fin.value=next;f.fin.dispatchEvent(new Event('change',{bubbles:true}));busy=false;
-msg.textContent='Heure de fin mise à jour : '+next+'.';
-}else if(end!==null){
-const next=fmt((end-start+1440)%1440);if(d.value===next)return;if(!confirm('Modifier la durée à '+next+' ?')){if(duration!==null){busy=true;f.fin.value=fmt((start+duration)%1440);f.fin.dispatchEvent(new Event('change',{bubbles:true}));busy=false;}return;}busy=true;d.value=next;d.dispatchEvent(new Event('change',{bubbles:true}));busy=false;msg.textContent='Durée mise à jour : '+next+'.';
-}}
-
+const next=snapshot(),old=previous||snapshot();
+if((source==='duration'||source==='debut')&&duration!==null){next.fin=fmt((start+duration)%1440);}
+else if(end!==null){next.dureePrestation=fmt((end-start+1440)%1440);}
+else return;
+if(next.fin===f.fin.value&&next.dureePrestation===d.value){previous=snapshot();return;}
+pending={old,next};modal.querySelector('p').textContent='Début : '+next.debut+' · Fin : '+next.fin+' · Durée : '+next.dureePrestation;modal.showModal();
+}
 d.addEventListener('change',()=>sync('duration'));
 for(const k of ['debut','fin'])f[k].addEventListener('change',()=>sync(k));
+dialog.addEventListener('close',()=>{previous=null;});
 form.addEventListener('reset',()=>{msg.textContent='';closeTypes();queueMicrotask(renderTypes);});
 })();
 </script><style>
