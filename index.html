@@ -2488,7 +2488,7 @@ body.hour-line-hidden .current-time-gutter-dot { display:none !important; }
                 <strong>Chargement de votre planning</strong>
             </div>
         </div>
-        <div id="calendar-loading-version">V87 - 10/12/2026 à 01:04:26</div>
+        <div id="calendar-loading-version">V88 - 10/12/2026 à 01:12:55</div>
         </div>
     </div>
 </div>
@@ -5241,7 +5241,7 @@ sendToWix({
 }
 .cp-create-toggle:focus-visible { color:#ff3b30; background:#ffe5e3; }
 #cp-rdv .cp-rdv-segments input:focus-visible+span { text-decoration:none!important; }
-#cp-rdv .cp-rdv-segments input:focus-visible:not(:checked)+span { background:#ffe5e3; }
+#cp-rdv .cp-rdv-segments input:focus-visible:not(:checked)+span { background:transparent!important; }
 #cp-rdv input:not([type=checkbox]):focus-visible, #cp-rdv select:focus-visible, #cp-rdv textarea:focus-visible { outline:none!important; box-shadow:none!important; }
 #cp-rdv input:not([type=checkbox])[aria-invalid=true]:focus, #cp-rdv select[aria-invalid=true]:focus, #cp-rdv textarea[aria-invalid=true]:focus { outline:1px solid #ff3b30!important; outline-offset:0; }
 </style>
@@ -5376,19 +5376,32 @@ form.addEventListener('reset',()=>{msg.textContent='';closeTypes();queueMicrotas
 </style><script>
 (function(){
 const dialog=document.getElementById('cp-rdv'),form=document.getElementById('cp-rdv-form'),field=form.elements.referenceDevis,wrap=field.closest('.cp-text-wrap');
-const old=wrap.querySelector('.cp-text-icon');if(old)old.hidden=true;
-const trigger=document.createElement('button');trigger.type='button';trigger.id='cp-devis-trigger';trigger.setAttribute('aria-label','Source du devis');trigger.setAttribute('aria-expanded','false');trigger.innerHTML='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 6 3-3 3 3m-6 4 3 3 3-3"/></svg>';wrap.append(trigger);
+const old=wrap.querySelector('.cp-text-icon');if(old)old.remove();
+const trigger=document.createElement('button');trigger.type='button';trigger.id='cp-devis-trigger';trigger.setAttribute('aria-label','Changer la source du devis');trigger.setAttribute('aria-expanded','false');wrap.append(trigger);
 const panel=document.createElement('div');panel.id='cp-devis-panel';panel.className='cp-picker-panel';panel.hidden=true;dialog.append(panel);trigger.setAttribute('aria-controls',panel.id);
-const preview=document.createElement('div');preview.id='cp-devis-preview';preview.hidden=true;document.getElementById('cp-ponctuelle-devis').append(preview);
-function close(){panel.hidden=true;trigger.setAttribute('aria-expanded','false');}
-function show(source){close();preview.replaceChildren();preview.hidden=false;
-const title=document.createElement('strong');title.textContent=source;preview.append(title);
-if(source==='Devis Abby'){const search=document.createElement('input');search.type='search';search.placeholder='Nom du client ou référence';search.setAttribute('aria-label','Rechercher un devis Abby');preview.append(search);const h=document.createElement('strong');h.textContent='Derniers devis créés';preview.append(h);const p=document.createElement('p');p.textContent='Connexion Abby non activée — aucun devis disponible pour le moment.';preview.append(p);}
-else{const file=document.createElement('input');file.type='file';file.accept='application/pdf,.pdf';file.hidden=true;const b=document.createElement('button');b.type='button';b.textContent='Importer un devis PDF';b.onclick=()=>file.click();const p=document.createElement('p');p.textContent='Aperçu : le PDF reste sur cet appareil. Analyse automatique non activée.';file.onchange=()=>{p.textContent=file.files[0]?'PDF sélectionné : '+file.files[0].name+' — analyse non activée.':'Aucun PDF sélectionné.';};preview.append(b,file,p);}
-const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Fermer';cancel.onclick=()=>{preview.hidden=true;preview.replaceChildren();};preview.append(cancel);}
-for(const source of ['Devis Abby','Devis Accès SAP']){const b=document.createElement('button');b.type='button';b.className='cp-option';b.textContent=source;b.onclick=()=>show(source);panel.append(b);}
-trigger.onclick=()=>{if(!panel.hidden){close();return;}const r=wrap.getBoundingClientRect();panel.style.width=r.width+'px';panel.style.left=r.left+'px';panel.hidden=false;panel.style.top=Math.max(8,Math.min(r.bottom+4,innerHeight-panel.offsetHeight-8))+'px';trigger.setAttribute('aria-expanded','true');};
-document.addEventListener('pointerdown',e=>{if(!panel.contains(e.target)&&!trigger.contains(e.target))close();});dialog.addEventListener('scroll',close,true);dialog.addEventListener('close',close);window.addEventListener('resize',close);dialog.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){e.preventDefault();e.stopPropagation();close();trigger.focus();}},true);form.addEventListener('reset',()=>{close();preview.hidden=true;preview.replaceChildren();});
+const preview=document.createElement('div');preview.id='cp-devis-preview';preview.hidden=true;dialog.append(preview);preview.className='cp-picker-panel';
+let source='Manuel';
+function mark(name){const el=document.createElement('span');el.className='cp-source-mark';el.dataset.source=name;el.textContent=name;return el;}
+function paint(){trigger.replaceChildren(mark(source));field.placeholder=source==='Abby'?'Client ou référence du devis':'Référence du devis';}
+function close(){panel.hidden=true;preview.hidden=true;trigger.setAttribute('aria-expanded','false');}
+function position(p){const r=wrap.getBoundingClientRect();p.style.width=r.width+'px';p.style.left=r.left+'px';p.hidden=false;p.style.top=Math.max(8,Math.min(r.bottom+4,innerHeight-p.offsetHeight-8))+'px';}
+const file=document.createElement('input');file.type='file';file.accept='application/pdf,.pdf';file.hidden=true;dialog.append(file);
+file.onchange=()=>{if(!file.files[0])return;preview.replaceChildren();const p=document.createElement('p');p.textContent='PDF sélectionné : '+file.files[0].name+' — analyse non activée.';preview.append(p);position(preview);};
+function search(){if(source!=='Abby'||form.elements.typeEvenement.value!=='ponctuelle')return;panel.hidden=true;trigger.setAttribute('aria-expanded','false');preview.replaceChildren();const h=document.createElement('strong');h.textContent=field.value.trim()?'Résultats de recherche':'Derniers devis créés';const p=document.createElement('p');p.textContent='Connexion Abby non activée.';preview.append(h,p);position(preview);}
+function choose(name){close();source=name;paint();if(name==='Accès SAP'){file.value='';file.click();}else{field.focus();if(name==='Abby')search();}}
+for(const name of ['Abby','Accès SAP','Manuel']){const b=document.createElement('button');b.type='button';b.className='cp-option';b.append(mark(name),document.createTextNode(name==='Manuel'?'Saisie manuelle':'Devis '+name));b.onclick=()=>choose(name);panel.append(b);}
+trigger.onclick=()=>{if(!panel.hidden){close();return;}close();position(panel);trigger.setAttribute('aria-expanded','true');};
+field.addEventListener('focus',search);field.addEventListener('input',search);
+document.addEventListener('pointerdown',e=>{if(!panel.contains(e.target)&&!preview.contains(e.target)&&!wrap.contains(e.target))close();});dialog.addEventListener('scroll',close,true);dialog.addEventListener('close',close);window.addEventListener('resize',close);dialog.addEventListener('keydown',e=>{if(e.key==='Escape'&&(!panel.hidden||!preview.hidden)){e.preventDefault();e.stopPropagation();close();trigger.focus();}},true);form.addEventListener('reset',()=>{close();source='Manuel';file.value='';paint();});form.addEventListener('change',e=>{if(e.target.name==='typeEvenement')close();});paint();
 })();
-</script></body>
+</script><style>
+#cp-rdv .cp-rdv-segments label span{background:transparent!important;box-shadow:none!important;color:#1d1d1f!important;}
+#cp-rdv .cp-rdv-segments input:focus-visible+span{outline:none!important;}
+#cp-rdv #cp-devis-trigger{width:auto;min-width:48px;height:24px;padding:0 6px;}
+#cp-rdv input[name=referenceDevis]{padding-right:92px!important;}
+#cp-rdv .cp-source-mark{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;font-size:10px;font-weight:600;border-radius:999px;padding:3px 6px;background:#e5e5e9;color:#636366;}
+#cp-rdv .cp-source-mark[data-source=Abby]{color:#5146a5;background:#eeeafc;}
+#cp-rdv .cp-source-mark[data-source="Accès SAP"]{color:#246b50;background:#e5f3eb;}
+#cp-rdv #cp-devis-preview{box-sizing:border-box;min-width:190px;}
+</style></body>
 </html>
