@@ -2488,7 +2488,7 @@ body.hour-line-hidden .current-time-gutter-dot { display:none !important; }
                 <strong>Chargement de votre planning</strong>
             </div>
         </div>
-        <div id="calendar-loading-version">V94 - 10/12/2026 à 01:50:39</div>
+        <div id="calendar-loading-version">V95 - 10/12/2026 à 01:54:00</div>
         </div>
     </div>
 </div>
@@ -5466,7 +5466,24 @@ notice('Devis importé. Vérifiez les informations'+(q.ht===null?' — montant H
 }catch(e){if(serial===importSerial&&dialog.open)notice('Import impossible : '+(e.message||'PDF illisible')+'. Saisie manuelle disponible.');}
 };
 dialog.addEventListener('close',()=>{importSerial++;});form.addEventListener('reset',()=>{importSerial++;});
-function search(){if(source!=='Abby'||form.elements.typeEvenement.value!=='ponctuelle')return;panel.hidden=true;trigger.setAttribute('aria-expanded','false');preview.replaceChildren();const h=document.createElement('strong');h.textContent=field.value.trim()?'Résultats de recherche':'Derniers devis créés';const p=document.createElement('p');p.textContent='Connexion Abby non activée.';preview.append(h,p);position(preview);}
+let abbySerial=0,abbyTimer;
+function abbyNotice(t){preview.replaceChildren();const p=document.createElement('p');p.textContent=t;preview.append(p);position(preview);}
+function search(){if(source!=='Abby'||form.elements.typeEvenement.value!=='ponctuelle')return;panel.hidden=true;trigger.setAttribute('aria-expanded','false');clearTimeout(abbyTimer);const serial=++abbySerial;abbyNotice('Recherche Abby…');abbyTimer=setTimeout(()=>sendToWix({type:'clearPlanner:abbySearch',serial,query:field.value.trim().slice(0,150)}),350);}
+window.addEventListener('message',async e=>{
+if(!cpIsWixMessage(e)||!dialog.open||source!=='Abby'||form.elements.typeEvenement.value!=='ponctuelle')return;
+const m=e.data;if(!m||m.serial!==abbySerial||preview.hidden)return;
+if(m.type==='clearPlanner:abbySearchResult'){
+if(m.error){abbyNotice(m.error);return;}
+preview.replaceChildren();const h=document.createElement('strong');h.textContent=field.value.trim()?'Résultats Abby':'Devis Abby';preview.append(h);
+for(const q of Array.isArray(m.result)?m.result:[]){const btn=document.createElement('button');btn.type='button';btn.className='cp-option';btn.textContent=[q.number||'Brouillon',q.client,Number.isFinite(q.date)?new Date(q.date*1000).toLocaleDateString('fr-FR',{timeZone:'Europe/Paris'}):''].filter(Boolean).join(' · ');btn.onclick=()=>{const serial=++abbySerial;abbyNotice('Téléchargement du devis…');sendToWix({type:'clearPlanner:abbyDownload',serial,query:q.id});};preview.append(btn);}
+if(preview.children.length===1){const p=document.createElement('p');p.textContent='Aucun devis trouvé.';preview.append(p);}position(preview);
+}
+if(m.type==='clearPlanner:abbyDownloadResult'){
+if(m.error){abbyNotice(m.error);return;}
+try{const data=m.result;if(typeof data.pdf!=='string'||data.pdf.length>7000000)throw Error();const bytes=Uint8Array.from(atob(data.pdf),c=>c.charCodeAt(0));const selected=new File([bytes],String(data.number||'devis')+'.pdf',{type:'application/pdf'});const dt=new DataTransfer();dt.items.add(selected);file.files=dt.files;await file.onchange();}catch{abbyNotice('PDF Abby indisponible.');}
+}
+});
+form.addEventListener('reset',()=>{abbySerial++;clearTimeout(abbyTimer);});dialog.addEventListener('close',()=>{abbySerial++;clearTimeout(abbyTimer);});
 importButton.onclick=()=>{close();file.value='';file.click();};
 function choose(name){close();source=name;paint();field.focus();if(name==='Abby')search();}
 for(const name of ['Abby','Accès SAP','Manuel']){const b=document.createElement('button');b.type='button';b.className='cp-option';b.append(mark(name),document.createTextNode(name==='Manuel'?'Saisie manuelle':'Devis '+name));b.onclick=()=>choose(name);panel.append(b);}
