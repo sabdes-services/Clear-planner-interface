@@ -2488,7 +2488,7 @@ body.hour-line-hidden .current-time-gutter-dot { display:none !important; }
                 <strong>Chargement de votre planning</strong>
             </div>
         </div>
-        <div id="calendar-loading-version">V91 - 10/12/2026 à 01:39:15</div>
+        <div id="calendar-loading-version">V92 - 10/12/2026 à 01:44:27</div>
         </div>
     </div>
 </div>
@@ -5405,14 +5405,14 @@ removePdf.onclick=()=>{importSerial++;clearPdf();};
 form.addEventListener('reset',clearPdf);dialog.addEventListener('close',clearPdf);
 
 function parseQuote(rows){
-const all=rows.map(r=>r.text).join('\n'), sap=/ACC[ÈE]S SAP/i.test(all)&&/DEVIS\s*:/i.test(all);
-const ref=sap?all.match(/DEVIS\s*:\s*([A-Z0-9-]+)/i)?.[1]:all.match(/\bDE\d{2}-\d+\b/i)?.[0];
+const all=rows.map(r=>r.text).join('\n'), sap=/ACC[ÈE]S\s+SAP/i.test(all)||/\b8512A\d+\b/i.test(all);
+const ref=sap?all.match(/DEVIS\s*:\s*(\d{4}A\d+)/i)?.[1]||all.match(/\b8512A\d+\b/i)?.[0]:all.match(/\b(?:DE|FA)\d{2}-\d+\b/i)?.[0];
 if(!ref)throw Error('Modèle de devis non reconnu. Vérifiez le document.');
 const header=rows.filter(r=>r.page===1&&r.y<310);
 const right=header.map(r=>r.parts.filter(p=>p.x>r.width*.48).map(p=>p.str).join(' ').trim()).filter(Boolean);
 let client='',address='';
 const postal=right.findIndex(t=>/^\d{5}\s+\S/.test(t));
-if(postal>=2){client=right[postal-2].replace(/^(Mme|M\.|Monsieur|Madame)\s+/i,'');address=right[postal-1]+', '+right[postal];}
+if(postal>=2){let name=postal-2;if(sap){for(let i=postal-1;i>=0;i--){if(/^(?:Mme|M\.|Monsieur|Madame)\s+/i.test(right[i])){name=i;break;}}}client=right[name].replace(/^(Mme|M\.|Monsieur|Madame)\s+/i,'');address=right.slice(name+1,postal+1).join(', ');}
 if(sap&&/Adresse d.intervention/i.test(all)&&!/Idem que l.adresse de facturation/i.test(all))address='';
 const total=all.match(/Total\s+HT\s+([\d\s.,]+)\s*€/i);
 let ht=total?Number(total[1].replace(/\s/g,'').replace(',','.')):null;
@@ -5425,7 +5425,14 @@ if(!active)continue;
 let t=r.parts.filter(p=>p.x>= (sap?r.width*.27:0)&&p.x<r.width*.63).map(p=>p.str).join(' ').trim();
 if(t&&!/^\d|^ménagers$/i.test(t))details.push(t);
 }
-const explicit=all.match(/Détail\s*:\s*\n([^\n]+)/i);const detail=sap&&explicit?explicit[1].trim():details.join('\n'), types=[];
+const explicit=[];let inDetail=false;
+if(sap)for(const row of rows.filter(r=>r.page===1)){
+const t=row.text.trim();
+if(/Détail\s*:/i.test(t)){inDetail=true;const rest=t.split(/Détail\s*:/i)[1].trim();if(rest)explicit.push(rest);continue;}
+if(inDetail&&(/Entretien de la maison|Total\s+HT|En acceptant|Nombre d.intervenants|Date et signature|CATÉGORIE|^\s*QTÉ/i.test(t)||/\d+,\d{2}\s+\d+,\d{2}/.test(t))){inDetail=false;}
+if(inDetail&&t)explicit.push(t);
+}
+const detail=sap&&explicit.length?explicit.join('\n'):details.join('\n'), types=[];
 if(/vitre|vitrage/i.test(detail))types.push('Vitres');
 if(/espace[s]? vert|jardin|tonte|haie/i.test(detail))types.push('Espaces verts');
 if(/ménage|entretien de la maison|nettoyage(?!\s+(?:des|de|du|d['’])?\s*vitr)/i.test(detail)&&!types.includes('Vitres'))types.push('Nettoyage');
