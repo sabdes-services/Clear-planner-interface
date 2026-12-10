@@ -2488,7 +2488,7 @@ body.hour-line-hidden .current-time-gutter-dot { display:none !important; }
                 <strong>Chargement de votre planning</strong>
             </div>
         </div>
-        <div id="calendar-loading-version">V86 - 10/12/2026 à 00:58:50</div>
+        <div id="calendar-loading-version">V87 - 10/12/2026 à 01:04:26</div>
         </div>
     </div>
 </div>
@@ -5326,7 +5326,7 @@ types.addEventListener('change',()=>{f.typePrestation.value=[...types.querySelec
 const field=f.typePrestation,wrap=field.closest('.cp-text-wrap'),dialog=document.getElementById('cp-rdv');
 dialog.append(types);
 const trigger=document.createElement('button');trigger.type='button';trigger.className='cp-picker-button';trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-controls','cp-types');wrap.hidden=true;wrap.after(trigger);
-function renderTypes(){trigger.replaceChildren();const t=document.createElement('span');t.textContent=field.value||'Type de prestation';if(!field.value)t.className='cp-placeholder';const arrow=document.createElement('span');arrow.className='cp-chevron';arrow.textContent='⌄';trigger.append(t,arrow);}
+function renderTypes(){trigger.replaceChildren();const t=document.createElement('span');t.textContent=field.value||'Type de prestation';if(!field.value)t.className='cp-placeholder';const arrow=document.createElement('span');arrow.className='cp-chevron';arrow.innerHTML='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="11" height="11" rx="2"/><path d="m5 8 2 2 4-4"/></svg>';trigger.append(t,arrow);}
 function closeTypes(){types.hidden=true;trigger.setAttribute('aria-expanded','false');}
 trigger.onclick=()=>{if(!types.hidden){closeTypes();return;}const r=trigger.getBoundingClientRect();types.style.width=r.width+'px';types.style.left=r.left+'px';types.hidden=false;types.style.top=Math.max(8,Math.min(r.bottom+4,window.innerHeight-types.offsetHeight-8))+'px';trigger.setAttribute('aria-expanded','true');};
 types.addEventListener('change',renderTypes);
@@ -5365,5 +5365,30 @@ form.addEventListener('reset',()=>{msg.textContent='';closeTypes();queueMicrotas
 #cp-rdv .cp-ponctuelle-extra:has([name=dureePrestation]) .cp-manual-wrap{flex:1;min-width:0;width:100%;} #cp-rdv .cp-ponctuelle-extra:has([name=dureePrestation])[hidden]+#cp-duration-message{display:none!important;}
 #cp-rdv #cp-duration-message:empty{display:none;}
 #cp-rdv [hidden]{display:none!important;}
-</style></body>
+</style><style>
+#cp-rdv #cp-devis-trigger{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:22px;height:22px;border:0;border-radius:50%;background:#e5e5e9;color:#8e8e93;display:grid;place-items:center;padding:0;cursor:pointer;}
+#cp-rdv #cp-devis-trigger svg{width:14px;height:14px;}
+#cp-rdv #cp-devis-panel{min-width:190px;}
+#cp-rdv #cp-devis-preview{padding:10px;display:grid;gap:8px;}
+#cp-rdv #cp-devis-preview input{box-sizing:border-box;}
+#cp-rdv #cp-devis-preview p{font-size:12px;color:#777;margin:0;}
+#cp-rdv #cp-devis-preview button{border:0;border-radius:8px;background:#fff;color:#ff3b30;padding:9px;cursor:pointer;}
+</style><script>
+(function(){
+const dialog=document.getElementById('cp-rdv'),form=document.getElementById('cp-rdv-form'),field=form.elements.referenceDevis,wrap=field.closest('.cp-text-wrap');
+const old=wrap.querySelector('.cp-text-icon');if(old)old.hidden=true;
+const trigger=document.createElement('button');trigger.type='button';trigger.id='cp-devis-trigger';trigger.setAttribute('aria-label','Source du devis');trigger.setAttribute('aria-expanded','false');trigger.innerHTML='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 6 3-3 3 3m-6 4 3 3 3-3"/></svg>';wrap.append(trigger);
+const panel=document.createElement('div');panel.id='cp-devis-panel';panel.className='cp-picker-panel';panel.hidden=true;dialog.append(panel);trigger.setAttribute('aria-controls',panel.id);
+const preview=document.createElement('div');preview.id='cp-devis-preview';preview.hidden=true;document.getElementById('cp-ponctuelle-devis').append(preview);
+function close(){panel.hidden=true;trigger.setAttribute('aria-expanded','false');}
+function show(source){close();preview.replaceChildren();preview.hidden=false;
+const title=document.createElement('strong');title.textContent=source;preview.append(title);
+if(source==='Devis Abby'){const search=document.createElement('input');search.type='search';search.placeholder='Nom du client ou référence';search.setAttribute('aria-label','Rechercher un devis Abby');preview.append(search);const h=document.createElement('strong');h.textContent='Derniers devis créés';preview.append(h);const p=document.createElement('p');p.textContent='Connexion Abby non activée — aucun devis disponible pour le moment.';preview.append(p);}
+else{const file=document.createElement('input');file.type='file';file.accept='application/pdf,.pdf';file.hidden=true;const b=document.createElement('button');b.type='button';b.textContent='Importer un devis PDF';b.onclick=()=>file.click();const p=document.createElement('p');p.textContent='Aperçu : le PDF reste sur cet appareil. Analyse automatique non activée.';file.onchange=()=>{p.textContent=file.files[0]?'PDF sélectionné : '+file.files[0].name+' — analyse non activée.':'Aucun PDF sélectionné.';};preview.append(b,file,p);}
+const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Fermer';cancel.onclick=()=>{preview.hidden=true;preview.replaceChildren();};preview.append(cancel);}
+for(const source of ['Devis Abby','Devis Accès SAP']){const b=document.createElement('button');b.type='button';b.className='cp-option';b.textContent=source;b.onclick=()=>show(source);panel.append(b);}
+trigger.onclick=()=>{if(!panel.hidden){close();return;}const r=wrap.getBoundingClientRect();panel.style.width=r.width+'px';panel.style.left=r.left+'px';panel.hidden=false;panel.style.top=Math.max(8,Math.min(r.bottom+4,innerHeight-panel.offsetHeight-8))+'px';trigger.setAttribute('aria-expanded','true');};
+document.addEventListener('pointerdown',e=>{if(!panel.contains(e.target)&&!trigger.contains(e.target))close();});dialog.addEventListener('scroll',close,true);dialog.addEventListener('close',close);window.addEventListener('resize',close);dialog.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){e.preventDefault();e.stopPropagation();close();trigger.focus();}},true);form.addEventListener('reset',()=>{close();preview.hidden=true;preview.replaceChildren();});
+})();
+</script></body>
 </html>
