@@ -2488,7 +2488,7 @@ body.hour-line-hidden .current-time-gutter-dot { display:none !important; }
                 <strong>Chargement de votre planning</strong>
             </div>
         </div>
-        <div id="calendar-loading-version">V90 - 10/12/2026 à 01:30:30</div>
+        <div id="calendar-loading-version">V91 - 10/12/2026 à 01:39:15</div>
         </div>
     </div>
 </div>
@@ -5391,6 +5391,19 @@ function close(){panel.hidden=true;preview.hidden=true;trigger.setAttribute('ari
 function position(p){const r=wrap.getBoundingClientRect();p.style.width=r.width+'px';p.style.left=r.left+'px';p.hidden=false;p.style.top=Math.max(8,Math.min(r.bottom+4,innerHeight-p.offsetHeight-8))+'px';}
 const file=document.createElement('input');file.type='file';file.accept='application/pdf,.pdf';file.hidden=true;dialog.append(file);
 let importSerial=0;
+const pdfSection=document.createElement('section');pdfSection.className='cp-pdf-section';pdfSection.innerHTML='<strong>Devis PDF</strong><div class="cp-pdf-actions"><button type="button" data-pdf="attach">Joindre un PDF</button><button type="button" data-pdf="view" hidden>Afficher</button><button type="button" data-pdf="remove" hidden>Retirer</button></div><p role="status">Aucun devis joint</p>';
+document.getElementById('cp-ponctuelle-devis').append(pdfSection);
+const manualFile=document.createElement('input');manualFile.type='file';manualFile.accept='application/pdf,.pdf';manualFile.hidden=true;dialog.append(manualFile);
+let pdfUrl=null,attachmentSerial=0;
+const pdfStatus=pdfSection.querySelector('p'),viewPdf=pdfSection.querySelector('[data-pdf=view]'),removePdf=pdfSection.querySelector('[data-pdf=remove]');
+function clearPdf(){attachmentSerial++;if(pdfUrl)URL.revokeObjectURL(pdfUrl);pdfUrl=null;viewPdf.hidden=removePdf.hidden=true;pdfStatus.textContent='Aucun devis joint';manualFile.value='';}
+async function attachPdf(selected){const serial=++attachmentSerial;if(!selected||selected.size>15*1024*1024){pdfStatus.textContent='PDF invalide ou supérieur à 15 Mo.';return false;}const head=await selected.slice(0,5).text();if(serial!==attachmentSerial||!dialog.open)return false;if(head!=='%PDF-'){pdfStatus.textContent='Ce fichier ne semble pas être un PDF.';return false;}if(pdfUrl)URL.revokeObjectURL(pdfUrl);pdfUrl=URL.createObjectURL(new Blob([selected],{type:'application/pdf'}));pdfStatus.textContent=selected.name;viewPdf.hidden=removePdf.hidden=false;return true;}
+pdfSection.querySelector('[data-pdf=attach]').onclick=()=>{manualFile.value='';manualFile.click();};
+manualFile.onchange=async()=>{if(manualFile.files[0]){importSerial++;try{await attachPdf(manualFile.files[0]);}catch{pdfStatus.textContent='Impossible de joindre ce PDF.';}}};
+viewPdf.onclick=()=>{if(pdfUrl){const a=document.createElement('a');a.href=pdfUrl;a.target='_blank';a.rel='noopener noreferrer';a.click();}};
+removePdf.onclick=()=>{importSerial++;clearPdf();};
+form.addEventListener('reset',clearPdf);dialog.addEventListener('close',clearPdf);
+
 function parseQuote(rows){
 const all=rows.map(r=>r.text).join('\n'), sap=/ACC[ÈE]S SAP/i.test(all)&&/DEVIS\s*:/i.test(all);
 const ref=sap?all.match(/DEVIS\s*:\s*([A-Z0-9-]+)/i)?.[1]:all.match(/\bDE\d{2}-\d+\b/i)?.[0];
@@ -5402,7 +5415,8 @@ const postal=right.findIndex(t=>/^\d{5}\s+\S/.test(t));
 if(postal>=2){client=right[postal-2].replace(/^(Mme|M\.|Monsieur|Madame)\s+/i,'');address=right[postal-1]+', '+right[postal];}
 if(sap&&/Adresse d.intervention/i.test(all)&&!/Idem que l.adresse de facturation/i.test(all))address='';
 const total=all.match(/Total\s+HT\s+([\d\s.,]+)\s*€/i);
-const ht=total?Number(total[1].replace(/\s/g,'').replace(',','.')):null;
+let ht=total?Number(total[1].replace(/\s/g,'').replace(',','.')):null;
+if(sap&&ht===null){const i=rows.findIndex(r=>/Total\s+HT/i.test(r.text)&&/Total\s+TTC/i.test(r.text));if(i>=0){const heading=rows[i].parts.find(p=>/Total\s+HT/i.test(p.str));if(heading){for(const row of rows.slice(i+1,i+5)){const p=row.parts.find(p=>Math.abs(p.x-heading.x)<35&&/^\s*\d[\d\s]*,\d{2}/.test(p.str));if(p){ht=Number(p.str.match(/\d[\d\s]*,\d{2}/)[0].replace(/\s/g,'').replace(',','.'));break;}}}}}
 const details=[];let active=false;
 for(const r of rows.filter(r=>r.page===1)){
 if(/Désignation et description|CATÉGORIE.*PRESTATION/i.test(r.text)){active=true;continue;}
@@ -5411,7 +5425,7 @@ if(!active)continue;
 let t=r.parts.filter(p=>p.x>= (sap?r.width*.27:0)&&p.x<r.width*.63).map(p=>p.str).join(' ').trim();
 if(t&&!/^\d|^ménagers$/i.test(t))details.push(t);
 }
-const detail=details.join('\n'), types=[];
+const explicit=all.match(/Détail\s*:\s*\n([^\n]+)/i);const detail=sap&&explicit?explicit[1].trim():details.join('\n'), types=[];
 if(/vitre|vitrage/i.test(detail))types.push('Vitres');
 if(/espace[s]? vert|jardin|tonte|haie/i.test(detail))types.push('Espaces verts');
 if(/ménage|entretien de la maison|nettoyage(?!\s+(?:des|de|du|d['’])?\s*vitr)/i.test(detail)&&!types.includes('Vitres'))types.push('Nettoyage');
@@ -5423,6 +5437,7 @@ const serial=++importSerial;
 function notice(t){preview.replaceChildren();const p=document.createElement('p');p.textContent=t;preview.append(p);position(preview);}
 try{
 if(selected.size>15*1024*1024)throw Error('PDF trop volumineux (15 Mo maximum).');
+if(!await attachPdf(selected)||serial!==importSerial)return;
 notice('Lecture locale du PDF…');
 const pdfjs=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.mjs');
 pdfjs.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.mjs';
@@ -5475,5 +5490,5 @@ document.addEventListener('pointerdown',e=>{if(!panel.contains(e.target)&&!previ
 #cp-rdv .cp-text-wrap[data-source=Manuel] input[name=referenceDevis]{padding-right:110px!important;}
 #cp-rdv .cp-text-wrap[data-source=Abby] input[name=referenceDevis]{padding-right:130px!important;}
 #cp-rdv .cp-text-wrap[data-source="Accès SAP"] input[name=referenceDevis]{padding-right:155px!important;}
-</style></body>
+</style><style>#cp-rdv .cp-pdf-section{padding:10px 8px;display:grid;gap:8px;border-top:1px solid #dcdce0;font-size:13px;}#cp-rdv .cp-pdf-actions{display:flex;flex-wrap:wrap;gap:6px;}#cp-rdv .cp-pdf-actions button{border:0;border-radius:8px;background:#fff;color:#007aff;padding:7px 10px;cursor:pointer;font:inherit;}#cp-rdv .cp-pdf-actions [data-pdf=remove]{color:#ff3b30;}#cp-rdv .cp-pdf-section p{margin:0;color:#636366;overflow-wrap:anywhere;font-size:12px;}</style></body>
 </html>
