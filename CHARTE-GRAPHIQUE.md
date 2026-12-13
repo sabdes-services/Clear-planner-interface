@@ -51,3 +51,6 @@ Tester 320, 350, 480, 768, 1024 et 1440 px, portrait/paysage, clavier mobile et 
 ## 12. Gouvernance et validation
 Centraliser les tokens et composants ; éviter les surcharges CSS successives et les valeurs arbitraires. Vérifier la cascade avant toute modification. Toute exception documentée. Contrôler chaque écran, états dynamiques, alignements optiques, contrastes, espacements, interactions et absence de régression. Comparer captures avant/après, tester navigateur et appareils. Incrémenter version, commit et fournir lien de déploiement. Ne pas déclarer une validation visuelle sans test réel.
 Périmètre analysé : index.html V148 et captures utilisateur ; aucune validation exhaustive en navigateur ni audit des pages Wix externes. Les exigences d'accessibilité et de gouvernance sont des objectifs normatifs, non des certifications de conformité actuelle.
+
+## Précisions V149
+Les titres des éditeurs, leur texte de saisie et les titres de section utilisent une taille commune de 13 px. Les deux bulles des éditeurs fermés sont séparées de 6 px, sans espace fantôme de la barre d’outils masquée. Séparateur des éditeurs : trait de 1 px #D8D8DC, identique au type de notification, retrait symétrique de 7 px.
