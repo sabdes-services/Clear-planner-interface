@@ -1,0 +1,20 @@
+/* CLEAR PLANNER — Charte V1.0, socle partagé */
+:root{--cp-font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;--cp-font-size:13px;--cp-line-height:1.35;--cp-bg:#F5F5F7;--cp-window:#F7F7F8;--cp-section:#EEEEEF;--cp-field:#fff;--cp-icon-bg:#E5E5E9;--cp-divider:#D8D8DC;--cp-text:#1C1C1E;--cp-text-secondary:#636366;--cp-muted:#8E8E93;--cp-placeholder:#A1A1AA;--cp-space:7px;--cp-icon-gap:6px;--cp-label-inset:10px;--cp-field-height:36px;--cp-field-radius:10px;--cp-section-radius:12px;--cp-dialog-radius:22px;--cp-icon-size:22px;--cp-icon-glyph:14px;--cp-section-icon:16px;--cp-header-action:32px;--cp-page-gutter:22px;--cp-mobile-gutter:12px;--cp-success:#34C759;--cp-warning:#FF9500;--cp-danger:#FF3B30}
+[data-cp-module=agenda]{--cp-accent:#FF3B30}[data-cp-module=contrats]{--cp-accent:#007AFF}
+:is(#cp-rdv,#dialog,#serviceDialog) :is(input,textarea,select,[contenteditable]):focus{outline:none!important;box-shadow:none!important}
+:is(#cp-rdv,#dialog,#serviceDialog) :is(input,textarea,select,[contenteditable]):focus-visible{caret-color:var(--cp-accent)}
+:is(#cp-rdv,#dialog,#serviceDialog) button:focus-visible{outline:2px solid var(--cp-accent);outline-offset:2px}
+:is(#cp-rdv,#dialog) .cp-rich-wrap{background:var(--cp-field);border-radius:var(--cp-field-radius)!important;padding:0!important}
+:is(#cp-rdv,#dialog) .cp-rich-controls{box-sizing:border-box;min-height:36px;padding:var(--cp-space)!important;gap:var(--cp-icon-gap)!important;position:relative;border:0!important}
+:is(#cp-rdv,#dialog) .cp-rich-controls::after{content:"";position:absolute;bottom:0;left:7px;right:7px;border-bottom:1px solid var(--cp-divider);pointer-events:none}
+:is(#cp-rdv,#dialog) .cp-rich-heading{font-size:13px!important;font-weight:600;color:var(--cp-text-secondary);line-height:1.35}
+:is(#cp-rdv,#dialog) .cp-rich-editor{padding:var(--cp-space)!important;min-height:60px;font-size:13px!important;line-height:1.35!important;resize:vertical;overflow:auto}
+:is(#cp-rdv,#dialog) .cp-rich-controls:not(.cp-rich-open) .cp-rich-toolbar{position:absolute!important;visibility:hidden!important;max-width:0!important;pointer-events:none!important}
+:is(#cp-rdv,#dialog) .cp-rich-controls.cp-rich-open .cp-rich-toolbar{position:static!important;visibility:visible!important;pointer-events:auto!important;max-width:180px!important;opacity:1}
+:is(#cp-rdv,#dialog) .cp-rich-controls :is(.cp-rich-toggle,.cp-rich-text){width:22px!important;height:22px!important;flex:0 0 22px!important;margin:0!important}
+#dialog .contract-pdf-row .cp-pdf-section{display:flex!important;flex-direction:column!important;gap:7px!important;padding:0!important;margin:0!important}
+#dialog .contract-pdf-row .cp-pdf-section>*{margin:0!important}
+#dialog .contract-pdf-row .cp-pdf-section>[hidden]{display:none!important}
+#dialog .contract-pdf-row .cp-pdf-section>.cp-pdf-actions,#dialog .contract-pdf-row .cp-pdf-section>button:not([hidden]){box-sizing:border-box!important;height:36px!important;min-height:36px!important;max-height:36px!important;flex:0 0 36px!important;margin:0!important}
+#dialog .contract-pdf-row .cp-pdf-section>p:not([hidden]){margin:0!important;padding:0 7px!important}
+@media(prefers-reduced-motion:reduce){:is(#cp-rdv,#dialog) .cp-rich-toolbar{transition:none!important}}
