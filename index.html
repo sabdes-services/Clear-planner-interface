@@ -4773,7 +4773,19 @@ function cpPrepareCalendarBody() {
     }
 }
 
+let cpRequestedRange="";
+function cpRequestVisibleRange(){
+ const y=currentDate.getFullYear(),m=currentDate.getMonth(),d=currentDate.getDate();
+ let a,b;
+ if(currentView==="year"){a=new Date(y,0,1);b=new Date(y+1,0,1);}
+ else if(currentView==="month"){a=new Date(y,m,1-7);b=new Date(y,m+1,8);}
+ else {a=new Date(y,m,d-7);b=new Date(y,m,d+8);}
+ const from=a.toISOString(),to=b.toISOString(),key=from+"|"+to;
+ if(key===cpRequestedRange)return;
+ cpRequestedRange=key;sendToWix({type:"clearPlanner:range",from,to});
+}
 function renderCalendar() {
+    cpRequestVisibleRange();
     cpCloseEventMenu();
     updatePeriodTitle();
     renderMiniCalendar();
@@ -5237,6 +5249,7 @@ renderCalendar();
 sendToWix({
     type: "clearPlanner:ready"
 });
+cpRequestedRange="";cpRequestVisibleRange();
 
 </script>
 <style id="cp-v70">
