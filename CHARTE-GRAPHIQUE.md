@@ -78,3 +78,8 @@ Ces règles prévalent sur les dispositions antérieures contradictoires.
 - Formulaires : désactiver autant que possible le remplissage automatique Safari et ses pictogrammes, y compris champs dynamiques ; préserver Abby et suggestions d’adresses métier.
 - Prestations : préfixes « Tous les » et « Le » hors champs, fréquence numérique en liste personnalisée, position mensuelle et jour alignés, durée par pas de 15 minutes avec curseur Agenda, description enrichie pleine largeur. Aucun chevauchement.
 - Vérifier ces règles dans Safari avant validation visuelle ; les commits ne constituent pas une preuve de rendu.
+
+## Révision V1.2 — 18 décembre 2026
+- Palette de fonds neutres commune : #F5F5F7 pour surfaces secondaires et fenêtres, #EEEEEF pour groupes, #E5E5E9 pour bulles et commandes secondaires, #FFFFFF pour champs. Éviter les nuances voisines redondantes. Préserver séparateurs, textes, contrastes et couleurs sémantiques.
+- Tous les éditeurs enrichis Agenda et Contrats : fond de capsule des options identique au fond neutre de la bulle réglages (#E5E5E9). Bulle active conserve l’accent du module.
+- Menus de sélection Contrats : largeur intrinsèque compacte, bord droit du menu aligné au bord droit du champ, sauf contrainte de viewport. Cette règle remplace l’alignement gauche V1.1.
