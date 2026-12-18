@@ -83,3 +83,7 @@ Ces règles prévalent sur les dispositions antérieures contradictoires.
 - Palette de fonds neutres commune : #F5F5F7 pour surfaces secondaires et fenêtres, #EEEEEF pour groupes, #E5E5E9 pour bulles et commandes secondaires, #FFFFFF pour champs. Éviter les nuances voisines redondantes. Préserver séparateurs, textes, contrastes et couleurs sémantiques.
 - Tous les éditeurs enrichis Agenda et Contrats : fond de capsule des options identique au fond neutre de la bulle réglages (#E5E5E9). Bulle active conserve l’accent du module.
 - Menus de sélection Contrats : largeur intrinsèque compacte, bord droit du menu aligné au bord droit du champ, sauf contrainte de viewport. Cette règle remplace l’alignement gauche V1.1.
+
+## Révision V1.3 — Focus et saisie automatique
+- Boutons et bulles : aucun contour ni halo de focus au clic souris, y compris fenêtres ; conserver un indicateur discret au clavier.
+- Tous les formulaires et champs dynamiques : désactiver autocomplete et les indicateurs natifs Safari lorsque possible, signaler les champs comme non destinés aux identifiants. Préserver les recherches métier. Les suggestions système de codes de validation peuvent rester imposées par Safari/macOS.
