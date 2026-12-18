@@ -87,3 +87,8 @@ Ces règles prévalent sur les dispositions antérieures contradictoires.
 ## Révision V1.3 — Focus et saisie automatique
 - Boutons et bulles : aucun contour ni halo de focus au clic souris, y compris fenêtres ; conserver un indicateur discret au clavier.
 - Tous les formulaires et champs dynamiques : désactiver autocomplete et les indicateurs natifs Safari lorsque possible, signaler les champs comme non destinés aux identifiants. Préserver les recherches métier. Les suggestions système de codes de validation peuvent rester imposées par Safari/macOS.
+
+## Révision V1.4 — Fenêtres et notifications
+- Ne pas utiliser les alertes et confirmations natives du navigateur ; utiliser les fenêtres Clear Planner, avec fond neutre, angles de 20 px, arrière-plan flouté et boutons de la charte.
+- Notifications de succès : reprendre le modèle Agenda, texte vert #34C759, bulle coche 20 px, durée 5 secondes, sans fenêtre bloquante.
+- Import de contrat : libellés métier neutres, « Entreprise client », « Analyse du contrat… », « Contrat PDF importé ». Les intégrations restent en arrière-plan.
