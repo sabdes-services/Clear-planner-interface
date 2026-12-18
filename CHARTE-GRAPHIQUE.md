@@ -92,3 +92,6 @@ Ces règles prévalent sur les dispositions antérieures contradictoires.
 - Ne pas utiliser les alertes et confirmations natives du navigateur ; utiliser les fenêtres Clear Planner, avec fond neutre, angles de 20 px, arrière-plan flouté et boutons de la charte.
 - Notifications de succès : reprendre le modèle Agenda, texte vert #34C759, bulle coche 20 px, durée 5 secondes, sans fenêtre bloquante.
 - Import de contrat : libellés métier neutres, « Entreprise client », « Analyse du contrat… », « Contrat PDF importé ». Les intégrations restent en arrière-plan.
+
+## Révision V1.5 — Cartes prestations
+- Métadonnées dans trois pastilles neutres #E5E5E9, texte #636366, pictogrammes 12 px, hauteur minimale 20 px, espacement 5 px. Ordre : fréquence, durée, tarif. Retour à la ligne si nécessaire.
