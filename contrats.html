@@ -110,8 +110,30 @@ const raw=new TextDecoder("latin1").decode(bytes);
 const signed=/\/ByteRange\b|\/DocMDP\b|\/SigFlags\b|\/FT\s*\/Sig\b/.test(raw)||doc.context.enumerateIndirectObjects().some(([,o])=>o instanceof PDFDict&&(o.has(PDFName.of("ByteRange"))||o.has(PDFName.of("DocMDP"))||o.has(PDFName.of("SigFlags"))||String(o.get(PDFName.of("FT")))==="/Sig"||String(o.get(PDFName.of("Type")))==="/Sig"));
 if(signed)throw Error("PDF signé ou contenant un champ de signature : compression désactivée pour préserver l’original. Limite actuelle : 5 Mo.");
 const packed=await doc.save({useObjectStreams:true,addDefaultPage:false,updateFieldAppearances:false});
-if(packed.byteLength>limit)throw Error("Le PDF reste supérieur à 5 Mo après compression sans perte. L’original est conservé.");
-return new Blob([packed],{type:"application/pdf"});
+if(packed.byteLength<=limit)return new Blob([packed],{type:"application/pdf"});
+const pdfjs=await import("https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.mjs");
+pdfjs.GlobalWorkerOptions.workerSrc="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.mjs";
+const task=pdfjs.getDocument({data:bytes.slice(),isEvalSupported:false});
+try{
+const source=await task.promise;
+for(const [dpi,quality] of [[160,.82],[140,.76],[120,.70],[100,.62]]){
+const output=await PDFDocument.create();
+for(let i=1;i<=source.numPages;i++){
+const page=await source.getPage(i),base=page.getViewport({scale:1}),v=page.getViewport({scale:dpi/72});
+const canvas=document.createElement("canvas");canvas.width=Math.ceil(v.width);canvas.height=Math.ceil(v.height);
+try{
+await page.render({canvasContext:canvas.getContext("2d",{alpha:false}),viewport:v,background:"#ffffff"}).promise;
+const jpeg=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error("Compression image impossible.")),"image/jpeg",quality));
+const img=await output.embedJpg(await jpeg.arrayBuffer());
+output.addPage([base.width,base.height]).drawImage(img,{x:0,y:0,width:base.width,height:base.height});
+}finally{canvas.width=0;canvas.height=0;page.cleanup()}
+}
+const result=await output.save({useObjectStreams:true});
+if(result.byteLength<=limit)return new Blob([result],{type:"application/pdf"});
+}
+throw Error("Le PDF reste supérieur à 5 Mo malgré la compression. L’original est conservé.");
+}finally{await task.destroy()}
+
 }
 async function persist(next){if(cpBusy)return false;if(!cpLoaded){window.cpContractAlert("Connexion Wix non confirmée. Rechargez la page.");return false}cpBusy=true;const saveButton=form.querySelector('button[type="submit"]');const saving=next.some(c=>!contracts.includes(c));if(saving&&saveButton){saveButton.disabled=true;saveButton.setAttribute("aria-busy","true");saveButton.classList.add("cp-saving")}try{const changed=next.find(c=>!contracts.includes(c));const removed=contracts.find(c=>!next.some(n=>n.id===c.id));if(changed){changed.services=changed.services.map(s=>({...s,id:s.id||crypto.randomUUID()}));if(changed.pdfId&&!changed.pdfId.startsWith("wix:")){let blob=await cpPdfBlob(changed.pdfId);if(!blob)throw Error("PDF local introuvable.");blob=await cpCompressContractPdf(blob);const data=await new Promise((resolve,reject)=>{const f=new FileReader();f.onload=()=>resolve(String(f.result).split(",")[1]);f.onerror=reject;f.readAsDataURL(blob)});changed.pdfId=await cpRequest("uploadPdf",data)}const saved=await cpRequest("save",changed);cpRemoteIds.add(saved.id);next=next.map(c=>c.id===saved.id?saved:c)}else if(removed&&cpRemoteIds.has(removed.id)){await cpRequest("delete",removed.id);cpRemoteIds.delete(removed.id)}contracts=next;cpCacheLocal(next);return true}catch(e){window.cpContractAlert(e.message||"Enregistrement impossible.");return false}finally{cpBusy=false;if(saving&&saveButton){saveButton.disabled=false;saveButton.removeAttribute("aria-busy");saveButton.classList.remove("cp-saving")}}}
 function render(){const q=norm($("search").value),filter=$("filter").value;const stats=$("stats");stats.replaceChildren();for(const [label,n] of [["Contrats actifs",contracts.filter(c=>c.status==="Actif").length],["Suspendus",contracts.filter(c=>c.status==="Suspendu").length],["Archivés",contracts.filter(c=>c.status==="Archivé").length]]){const b=el("div",label,"stat");b.append(el("strong",n));stats.append(b)}const cards=$("cards");cards.classList.toggle("list",list);cards.replaceChildren();for(const c of contracts.filter(c=>(!filter||c.status===filter)&&norm([c.title,c.client,...c.services.map(s=>s.name)].join(" ")).includes(q))){const b=el("button",null,"card");b.type="button";const icon=document.createElementNS("http://www.w3.org/2000/svg","svg");icon.setAttribute("viewBox","0 0 64 54");icon.innerHTML='<path fill="#359be8" d="M3 9Q3 4 9 4H24L31 12H55Q61 12 61 18V46Q61 51 55 51H9Q3 51 3 45Z"/><path fill="#69c5fa" d="M3 21Q3 16 9 16H55Q61 16 61 22V45Q61 51 55 51H9Q3 51 3 45Z"/>';const d=el("div");d.append(el("strong",c.title),el("p",c.client,"muted"),el("small",c.services.map(s=>s.name).join(" · ")+" — "+c.status));b.append(icon,d);b.onclick=()=>open(c);cards.append(b)}if(!cards.children.length)cards.append(el("div","Aucun contrat à afficher.","empty"))}
