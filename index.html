@@ -4773,20 +4773,20 @@ function cpPrepareCalendarBody() {
     }
 }
 
-let cpRequestedRange="";
 function cpRequestVisibleRange(){
+ if(typeof currentDate==="undefined"||typeof currentView==="undefined")return;
  const y=currentDate.getFullYear(),m=currentDate.getMonth(),d=currentDate.getDate();
  let a,b;
  if(currentView==="year"){a=new Date(y,0,1);b=new Date(y+1,0,1);}
  else if(currentView==="month"){a=new Date(y,m,1-7);b=new Date(y,m+1,8);}
  else {a=new Date(y,m,d-7);b=new Date(y,m,d+8);}
  const from=a.toISOString(),to=b.toISOString(),key=from+"|"+to;
- if(key===cpRequestedRange)return;
- cpRequestedRange=key;sendToWix({type:"clearPlanner:range",from,to});
+ if(key===cpRequestVisibleRange.last)return;
+ cpRequestVisibleRange.last=key;sendToWix({type:"clearPlanner:range",from,to});
 }
 function renderCalendar() {
-    cpRequestVisibleRange();
     cpCloseEventMenu();
+    queueMicrotask(()=>{try{cpRequestVisibleRange()}catch(e){console.error("Période agenda :",e)}});
     updatePeriodTitle();
     renderMiniCalendar();
 
@@ -5250,7 +5250,7 @@ renderCalendar();
 sendToWix({
     type: "clearPlanner:ready"
 });
-cpRequestedRange="";cpRequestVisibleRange();
+cpRequestVisibleRange.last="";cpRequestVisibleRange();
 
 </script>
 <style id="cp-v70">
