@@ -108,3 +108,10 @@ body[data-cp-module] .cp-shared-menu{max-height:calc(100vh - 16px);overflow:auto
 body[data-cp-module] .cp-shared-menu>button:active{background:var(--cp-app-tint)!important}
 #cp-app-home .cp-app-tile[data-app=agenda] svg{box-shadow:0 6px 20px #ff3b3014}
 #cp-app-home .cp-app-tile[data-app=contracts] svg{box-shadow:0 6px 20px #007aff14}
+
+/* V103.9 — consistent outline icon geometry */
+body[data-cp-module] :is(button,.cp-shared-menu,.field-bubble,.cp-rdv-icon,.picker-icon,.cp-chevron) svg{stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+body[data-cp-module] :is(.cp-shared-menu>button,.calendar-nav button,.cp-create-toggle,.cp-rdv-close,.contract-actions button) svg[fill="none"]{stroke-width:1.6!important}
+body[data-cp-module] :is(.cp-shared-menu>button,.calendar-nav button,.contract-actions button) svg{width:16px!important;height:16px!important}
+body[data-cp-module] :is(.field-bubble,.cp-rdv-icon,.picker-icon,.cp-chevron) svg{width:12px!important;height:12px!important;stroke-width:1.6!important}
+body[data-cp-module] :is(.field-bubble,.cp-rdv-icon,.picker-icon,.cp-chevron){width:22px!important;height:22px!important;border-radius:50%!important;flex-shrink:0}
