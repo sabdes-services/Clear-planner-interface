@@ -87,3 +87,24 @@ button:disabled{cursor:default}
 .cp-shared-menu>button>svg{width:16px;height:16px;fill:none;stroke:#007aff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .cp-shared-menu>button.cp-shared-danger>svg{stroke:#ff3b30}
 .cp-shared-mark{color:#007aff;text-align:right}
+
+/* V103.8 — application identity, shared component tokens */
+body[data-cp-module="agenda"]{--cp-app-accent:#ff3b30;--cp-app-tint:#fff0ef;--cp-ui-accent:var(--cp-app-accent)}
+body[data-cp-module="contrats"]{--cp-app-accent:#007aff;--cp-app-tint:#eaf3ff;--cp-ui-accent:var(--cp-app-accent)}
+body[data-cp-module]{--cp-ui-control:#efeff2;--cp-ui-section:#eeeeef;--cp-ui-white:#fff;--cp-ui-text:#1c1c1e;--cp-ui-muted:#8e8e93;--cp-ui-icon-bg:#e5e5ea;--cp-ui-line:#e5e5ea;--cp-ui-pill:999px;--cp-ui-field:10px;--cp-ui-group:12px;--cp-ui-window:20px;--cp-ui-weight:500;--cp-ui-font:var(--cp-ios-font)}
+body[data-cp-module] .cp-shared-menu>button>svg,body[data-cp-module] .cp-shared-mark{stroke:var(--cp-app-accent);color:var(--cp-app-accent)}
+body[data-cp-module] .cp-shared-menu>button.cp-shared-danger>svg{stroke:#ff3b30}
+body[data-cp-module] :is(.cp-create-menu,#cp-photo-menu) svg{color:var(--cp-app-accent)!important}
+body[data-cp-module] :is(.cp-create-toggle,.calendar-nav .settings-button){color:var(--cp-app-accent)!important}
+body[data-cp-module] :is(.cp-picker-panel,.contract-options,.cp-contract-panel){border:1px solid var(--cp-ui-line)!important;border-radius:12px!important;background:#f5f5f7!important;box-shadow:0 8px 28px #0002!important;padding:5px!important}
+body[data-cp-module] :is(.contract-options,.cp-contract-panel) button{min-height:34px!important;border-radius:7px!important;font:500 13px var(--cp-ios-font)!important}
+body[data-cp-module] :is(.contract-options,.cp-contract-panel) button:hover{background:#e5e5ea!important}
+body[data-cp-module] :is(.cp-rdv-foot,.contract-actions,.toolbar) button[type=submit]{background:var(--cp-app-accent)!important;color:white!important;border-radius:999px!important}
+body[data-cp-module] :is(.cp-rdv-foot,.contract-actions) button[type=button]:not([data-danger]){border-radius:999px}
+body[data-cp-module] :is(.cp-rdv-icon,.field-bubble,.picker-icon,.cp-chevron){color:var(--cp-ui-muted);background:var(--cp-ui-icon-bg)}
+body[data-cp-module] :is(.cp-rdv-icon,.field-bubble,.picker-icon,.cp-chevron) svg{stroke-linecap:round;stroke-linejoin:round}
+body[data-cp-module] :is(.cp-rdv-body,.fields) label{font-family:var(--cp-ios-font)}
+body[data-cp-module] .cp-shared-menu{max-height:calc(100vh - 16px);overflow:auto}
+body[data-cp-module] .cp-shared-menu>button:active{background:var(--cp-app-tint)!important}
+#cp-app-home .cp-app-tile[data-app=agenda] svg{box-shadow:0 6px 20px #ff3b3014}
+#cp-app-home .cp-app-tile[data-app=contracts] svg{box-shadow:0 6px 20px #007aff14}
