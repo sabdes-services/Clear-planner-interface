@@ -135,3 +135,33 @@ html body[data-cp-module] :is(.cp-shared-menu,.cp-picker-panel,.cp-contract-pane
 @keyframes cpUnifiedPopover{from{opacity:0}to{opacity:1}}
 @keyframes cpUnifiedApp{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){html body[data-cp-module] :is(.cp-shared-menu,.cp-create-menu,#cp-photo-menu,.cp-picker-panel,.cp-contract-panel,.contract-options),#cp-app-home.cp-show,#cp-app-contracts.cp-show{animation:none!important;transition:none!important}}
+
+/* V104.4 — catalogue contract: shared primitives for all three applications */
+:root{--cp-space:7px;--cp-space-2:14px;--cp-space-3:21px;--cp-control-height:36px;--cp-menu-row:34px;--cp-text-body:13px;--cp-text-caption:11px;--cp-title-size:25px;--cp-field-radius:10px;--cp-panel-radius:12px;--cp-window-radius:20px;--cp-motion-fast:140ms;--cp-motion-normal:220ms;--cp-motion-ease:cubic-bezier(.2,.8,.2,1)}
+body[data-cp-module="settings"]{--cp-app-accent:#636366;--cp-app-tint:#e5e5ea}
+body[data-cp-module]{--cp-ios-gutter:var(--cp-space-3);--cp-ios-control:var(--cp-control-height);--cp-ios-modal:var(--cp-window-radius);--cp-ui-field:var(--cp-field-radius);--cp-ui-group:var(--cp-panel-radius);--cp-ui-window:var(--cp-window-radius)}
+html body[data-cp-module] .calendar-toolbar{padding-inline:var(--cp-space-3);gap:var(--cp-space-2)}
+html body[data-cp-module] .calendar-toolbar-title{font-size:var(--cp-title-size)!important;letter-spacing:-.7px;font-weight:700}
+html body[data-cp-module] :is(.calendar-view-switch,.cp-rdv-segments,.cp-destination-segments,.seg){background:#e5e5ea!important;border-radius:var(--cp-field-radius)!important;padding:3px!important;gap:3px!important;box-sizing:border-box}
+html body[data-cp-module] :is(.calendar-view-switch,.cp-rdv-segments,.cp-destination-segments,.seg)>button{min-height:30px!important;border-radius:7px!important;font-size:var(--cp-text-body)!important;font-weight:500!important;box-sizing:border-box}
+html body[data-cp-module] :is(.calendar-view-switch,.cp-rdv-segments,.cp-destination-segments,.seg)>button:is(.active,.selected,[aria-pressed=true],[aria-selected=true]){background:white!important;color:var(--accent,var(--cp-app-accent))!important;box-shadow:0 1px 3px #0001!important}
+html body[data-cp-module] :is(#cp-rdv,#serviceDialog,#dialog) :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=hidden]),select,.cp-picker-button,.cp-contract-picker,.contract-picker),html body[data-cp-module="settings"] .sample :is(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),select){min-height:var(--cp-control-height)!important;border-radius:var(--cp-field-radius)!important;font-size:var(--cp-text-body)!important;box-sizing:border-box}
+html body[data-cp-module] :is(#cp-rdv,#serviceDialog,#dialog) textarea,html body[data-cp-module="settings"] textarea{border-radius:var(--cp-field-radius)!important;font-size:var(--cp-text-body)!important}
+html body[data-cp-module] :is(#cp-rdv,#serviceDialog,#dialog) .cp-rdv-head{padding:var(--cp-space) var(--cp-space-2)!important;gap:var(--cp-space)!important}
+html body[data-cp-module] :is(#cp-rdv,#serviceDialog,#dialog) .cp-rdv-foot{padding:var(--cp-space) var(--cp-space-2)!important;gap:var(--cp-space)!important}
+html body[data-cp-module] :is(#cp-rdv,#serviceDialog,#dialog) .cp-rdv-foot button,html body[data-cp-module] #dialog .contract-actions>button,html body[data-cp-module="settings"] .sample button:not(.mini-grid button):not(.seg button){min-height:var(--cp-control-height)!important;border-radius:999px!important;font-size:var(--cp-text-body)!important;font-weight:500!important}
+html body[data-cp-module] dialog{border-radius:var(--cp-window-radius)!important;box-shadow:var(--cp-ios-shadow)!important}
+html body[data-cp-module] :is(#cp-delete-event,#cp-occurrence,#contractDeleteConfirm,#contractDeletedNotice,#serviceDeleteConfirm,#pdfDeleteConfirm,#cp-contract-alert){padding:var(--cp-space-3)!important}
+html body[data-cp-module] :is(#cp-delete-event,#cp-occurrence,#contractDeleteConfirm,#contractDeletedNotice,#serviceDeleteConfirm,#pdfDeleteConfirm,#cp-contract-alert) button{min-height:var(--cp-control-height)!important;font-size:var(--cp-text-body)!important}
+html body[data-cp-module] :is(.cp-shared-menu,.cp-picker-panel,.cp-contract-panel,.contract-options){border-radius:var(--cp-panel-radius)!important}
+html body[data-cp-module] :is(.cp-shared-menu>button,.cp-picker-panel .cp-option,.cp-contract-panel button,.contract-options button){min-height:var(--cp-menu-row)!important;font-size:var(--cp-text-body)!important}
+html body[data-cp-module] :is(#cp-toast,#cp-contract-toast,#cp-contract-list-toast){border-radius:999px!important;font-size:12px!important}
+html body[data-cp-module] button:disabled{opacity:.45;cursor:default}
+html body[data-cp-module] button:focus-visible{outline:2px solid var(--cp-app-accent)!important;outline-offset:2px}
+html body[data-cp-module] button:focus:not(:focus-visible){outline:none!important;box-shadow:none!important}
+html body[data-cp-module="settings"] :is(main,.panel){padding:var(--cp-space-3)}
+html body[data-cp-module="settings"] .sample{padding:var(--cp-space-2);gap:var(--cp-space);border-radius:var(--cp-panel-radius)}
+html body[data-cp-module="settings"] .samples{gap:var(--cp-space-2)}
+html body[data-cp-module="settings"] h1{font-size:var(--cp-title-size)}
+@media(max-width:600px){html body[data-cp-module] .calendar-toolbar{padding-inline:var(--cp-space-2)!important}html body[data-cp-module="settings"] :is(main,.panel){padding:var(--cp-space-2)}}
+@media(prefers-reduced-motion:reduce){html body[data-cp-module] dialog[open],html body[data-cp-module] :is(.cp-shared-menu,.cp-picker-panel,.cp-contract-panel,.contract-options),#cp-app-settings.cp-show{animation:none!important}}
