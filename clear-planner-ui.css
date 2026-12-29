@@ -57,3 +57,26 @@ button:disabled{cursor:default}
 .cp-contract-line{transition:background .12s}
 #cp-app-bar{height:30px}
 @media(max-width:600px){:root{--cp-ios-gutter:12px}.calendar-toolbar{padding-inline:12px;gap:7px}}
+
+/* V103.4 — menus and stable toolbar */
+:root{--cp-ios-menu:#f5f5f7;--cp-ios-menu-hover:#e5e5ea;--cp-ios-menu-shadow:0 8px 28px #0002}
+.calendar-toolbar:has(.calendar-toolbar-center){grid-template-columns:minmax(0,1fr) max-content minmax(0,1fr)!important;gap:14px!important;padding-inline:22px!important}
+.calendar-toolbar:has(.calendar-toolbar-center) .calendar-toolbar-center{grid-column:2!important;grid-row:1!important;justify-self:center;justify-content:center;min-width:0}
+.calendar-toolbar:has(.calendar-toolbar-center) .calendar-view-switch{transform:none!important;translate:none!important;flex:none}
+.calendar-toolbar:has(.calendar-toolbar-center) .calendar-view-switch button{min-width:60px!important;white-space:nowrap}
+.calendar-toolbar:has(.calendar-toolbar-center) .cp-create-heading{min-width:0}
+.calendar-toolbar:has(.calendar-toolbar-center) .calendar-toolbar-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.calendar-toolbar:has(.calendar-toolbar-center) .calendar-nav{grid-column:3;grid-row:1;justify-self:end;min-width:0}
+@media(max-width:900px){.calendar-toolbar:has(.calendar-toolbar-center){grid-template-columns:minmax(0,1fr) auto!important;min-height:96px!important;padding:10px 12px!important;gap:7px!important}.calendar-toolbar:has(.calendar-toolbar-center) .calendar-toolbar-center{grid-column:1/-1!important;grid-row:2!important}.calendar-toolbar:has(.calendar-toolbar-center) .calendar-nav{grid-column:2!important}.calendar-toolbar:has(.calendar-toolbar-center) .calendar-view-switch button{min-width:48px!important}}
+:is(.cp-create-menu,#cp-photo-menu,#cp-event-menu,.cp-contract-menu,.cp-picker-panel,.calendar-settings-panel){background:var(--cp-ios-menu)!important;border:1px solid var(--cp-ios-line)!important;box-shadow:var(--cp-ios-menu-shadow)!important;font-family:var(--cp-ios-font)!important}
+:is(.cp-create-menu,#cp-photo-menu){border-radius:20px!important;padding:12px 8px!important;gap:7px!important}
+:is(.cp-create-menu,#cp-photo-menu) button{border-radius:12px!important;font-size:12px!important;font-weight:500!important;gap:7px!important}
+:is(.cp-create-menu,#cp-photo-menu) svg{width:20px!important;height:20px!important;padding:10px!important;box-sizing:content-box!important;background:#e5e5ea!important;color:var(--cp-ios-blue)!important;border-radius:50%!important}
+:is(#cp-event-menu,.cp-contract-menu){border-radius:12px!important;padding:5px!important;min-width:190px}
+:is(#cp-event-menu,.cp-contract-menu) button{display:flex;align-items:center;gap:7px;width:100%;min-height:34px!important;padding:7px 10px!important;border-radius:7px!important;background:transparent;color:var(--cp-ios-text);font:500 13px var(--cp-ios-font)!important;text-align:left}
+:is(#cp-event-menu,.cp-contract-menu,.cp-create-menu,#cp-photo-menu) button:hover{background:var(--cp-ios-menu-hover)!important}
+:is(#cp-event-menu,.cp-contract-menu) button svg{width:16px;height:16px;flex:none;color:var(--cp-ios-blue)}
+:is(.cp-picker-panel,.calendar-settings-panel){border-radius:16px!important}
+:is(.cp-picker-button,.cp-contract-picker,.contract-picker) .cp-chevron{width:22px!important;height:22px!important;border-radius:50%!important}
+:is(#cp-toast,#cp-contract-toast,#cp-contract-list-toast){font:500 12px var(--cp-ios-font)!important;gap:5px!important}
+:is(#cp-toast .cp-toast-icon,#cp-contract-toast i,#cp-contract-list-toast i){width:20px!important;height:20px!important;border-radius:50%!important}
